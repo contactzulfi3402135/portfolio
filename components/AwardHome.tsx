@@ -120,7 +120,7 @@ export default function AwardHome() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      gsap.fromTo("[data-split] .char", {yPercent:120, rotate:6}, {yPercent:0, rotate:0, duration:1, stagger:0.035, ease:"power4.out", delay:0.1});
+      gsap.fromTo("[data-split] .char", {yPercent:120, rotate:6}, {yPercent:0, rotate:0, duration:1, stagger:0.035, ease:"power4.out", delay:0.1, clearProps:"transform"});
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach(el=>gsap.fromTo(el,{y:60,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%"}}));
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach(el=>gsap.to(el,{yPercent:Number(el.dataset.parallax||-10),ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:1}}));
       gsap.utils.toArray<HTMLElement>("[data-scale]").forEach(el=>gsap.fromTo(el,{scale:1.15},{scale:1,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"center center",scrub:1}}));
