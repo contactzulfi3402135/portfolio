@@ -1,2 +1,2 @@
-import IndexHome from "@/components/IndexHome";
-export default function Page(){return <IndexHome/>}
+import AwardHome from "@/components/AwardHome";
+export default function Page(){ return <AwardHome/> }
