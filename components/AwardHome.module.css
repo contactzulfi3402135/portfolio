@@ -236,3 +236,15 @@
   .page.revealOn [data-reveal]{opacity:1;transform:none;transition:none}
   .title,.plus,.rate{transition:none}
 }
+
+/* Webflow-type motion */
+:global(.char){display:inline-block;will-change:transform}
+.line{overflow:hidden}
+:global([data-magnetic]){display:inline-block;will-change:transform}
+.row{transition:padding .45s cubic-bezier(.22,1,.36,1),background .3s}
+.row:hover{padding-left:1.2rem}
+.title{transition:transform .45s cubic-bezier(.22,1,.36,1),color .3s}
+.row:hover .title{transform:translateX(8px)}
+.scene{overflow:hidden;will-change:transform}
+.marqueeTrack{animation-duration:22s}
+@media (prefers-reduced-motion:reduce){:global(.char){transform:none!important}:global([data-magnetic]){transform:none!important}.marqueeTrack{animation:none}}

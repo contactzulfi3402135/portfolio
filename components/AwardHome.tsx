@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import s from "./AwardHome.module.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type Build = {
   n: string; t: string; k: string; cat: string; w: string; p: string; c: string; light?: boolean;
@@ -57,7 +59,7 @@ const EMAIL = "contact.zulfi3402135@icloud.com";
 
 function Scene({ b, small }: { b: Build; small?: boolean }) {
   return (
-    <div className={`${s.scene} ${small ? s.sceneSmall : ""} ${b.light ? s.sceneLight : ""}`} style={{ background: b.c }} aria-hidden="true">
+    <div data-scale className={`${s.scene} ${small ? s.sceneSmall : ""} ${b.light ? s.sceneLight : ""}`} style={{ background: b.c }} aria-hidden="true">
       <div className={s.sceneTop}><span>{b.n}</span><span className={s.sceneKind}>{b.k}</span></div>
       <div className={s.mock}>
         <div className={s.mockBar}><i /><i /><i /></div>
@@ -114,6 +116,22 @@ export default function AwardHome() {
     return () => io.disconnect();
   }, [filter]);
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo("[data-split] .char", {yPercent:120, rotate:6}, {yPercent:0, rotate:0, duration:1, stagger:0.035, ease:"power4.out", delay:0.1});
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach(el=>gsap.fromTo(el,{y:60,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%"}}));
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach(el=>gsap.to(el,{yPercent:Number(el.dataset.parallax||-10),ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:1}}));
+      gsap.utils.toArray<HTMLElement>("[data-scale]").forEach(el=>gsap.fromTo(el,{scale:1.15},{scale:1,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"center center",scrub:1}}));
+    }, pageRef);
+    const mags = document.querySelectorAll<HTMLElement>("[data-magnetic]");
+    const move=(e:MouseEvent)=>{const el=e.currentTarget as HTMLElement;const r=el.getBoundingClientRect();gsap.to(el,{x:(e.clientX-r.left-r.width/2)*0.3,y:(e.clientY-r.top-r.height/2)*0.3,duration:0.4,ease:"power3.out"});};
+    const leave=(e:MouseEvent)=>gsap.to(e.currentTarget as HTMLElement,{x:0,y:0,duration:0.7,ease:"elastic.out(1,0.4)"});
+    mags.forEach(el=>{el.addEventListener("mousemove",move);el.addEventListener("mouseleave",leave);});
+    return ()=>{ctx.revert();mags.forEach(el=>{el.removeEventListener("mousemove",move);el.removeEventListener("mouseleave",leave);});};
+  }, []);
+
   const visible = builds.filter(b => filter === "All" || b.cat === filter);
 
   return (
@@ -123,13 +141,13 @@ export default function AwardHome() {
       <header className={s.top}>
         <a className={s.brand} href="#top" aria-label="Zulfiqar Ali, back to top">Zulfiqar Ali<em>.</em></a>
         <span className={s.place}>Faisalabad — <time className={s.clock}>{time}</time> PKT</span>
-        <a className={s.cta} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>Start a build</a>
+        <a data-magnetic className={s.cta} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>Start a build</a>
       </header>
 
       <section className={s.hero} id="top">
         <p className={s.slot}><i aria-hidden="true" /> One slot open — January 2027</p>
-        <h1><span className={s.line}><span>ZULFIQAR</span></span><span className={`${s.line} ${s.line2}`}><span>ALI<em>.</em></span></span></h1>
-        <div className={s.heroRow}>
+        <h1 data-split aria-label="Zulfiqar Ali"><span className={s.line}>{"ZULFIQAR".split("").map((c,i)=><span key={i} className="char" aria-hidden="true">{c}</span>)}</span><span className={`${s.line} ${s.line2}`}>{"ALI".split("").map((c,i)=><span key={i} className="char" aria-hidden="true">{c}</span>)}<em className="char" aria-hidden="true">.</em></span></h1>
+        <div className={s.heroRow} data-parallax="-6">
           <p>I build SaaS products, automated agents, websites and Shopify stores for founders who need customers, not prototypes.</p>
           <p className={s.promise}>One build at a time.<br />Shipped on the date agreed.</p>
         </div>
@@ -177,7 +195,7 @@ export default function AwardHome() {
                     <p><strong>Decision.</strong> {b.decision}</p>
                     <ul>{b.deliverables.map(d => <li key={d}>{d}</li>)}</ul>
                     <p className={s.caseMeta}>{b.w} · {b.p} · Concept build, simulated data</p>
-                    <a className={s.caseCta} href={`mailto:${EMAIL}?subject=${encodeURIComponent(b.t + " — January slot")}`}>Build something like this</a>
+                    <a data-magnetic className={s.caseCta} href={`mailto:${EMAIL}?subject=${encodeURIComponent(b.t + " — January slot")}`}>Build something like this</a>
                   </div>
                 </div>
               )}
@@ -208,10 +226,10 @@ export default function AwardHome() {
       </section>
 
       <footer className={s.footer}>
-        <p className={s.footBig}>January has<br />one chair<em>.</em></p>
+        <p className={s.footBig} data-parallax="-8">January has<br />one chair<em>.</em></p>
         <p className={s.footSub}>Tell me what you are building and when it has to ship. I reply with whether the slot fits — plainly, either way.</p>
         <div className={s.footActions}>
-          <a className={s.mail} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>{EMAIL}</a>
+          <a data-magnetic className={s.mail} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>{EMAIL}</a>
           <button type="button" className={s.copy} aria-live="polite"
             onClick={async () => { try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); } }}>
             {copied ? "Copied" : "Copy email"}
