@@ -1,646 +1,224 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import s from "./AwardHome.module.css";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {ScrollTrigger} from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-type Build = {
-  n: string; t: string; serif: string; k: string; cat: string; w: string; p: string;
-  tone: "ink" | "paper" | "accent" | "stone";
-  d: string; problem: string; decision: string; deliverables: string[];
-};
-const builds: Build[] = [
-  { n: "01", t: "Receptionist Agent", serif: "never sleeps", k: "Automated agent", cat: "Agents", w: "2 weeks", p: "from $250", tone: "accent",
-    d: "Answers, books, reminds. A front desk that never sleeps.",
-    problem: "Missed calls become missed revenue.",
-    decision: "One booking flow, with a human handoff always visible.",
-    deliverables: ["Voice and chat agent", "Calendar sync", "Call log and reminders"] },
-  { n: "02", t: "SaaS Client Portal", serif: "one calm room", k: "SaaS product", cat: "SaaS", w: "4 weeks", p: "from $750", tone: "ink",
-    d: "Clients, plans, invoices. One calm room for the whole business.",
-    problem: "Spreadsheets pretending to be a product.",
-    decision: "Dashboard first, billing second, nothing decorative.",
-    deliverables: ["Accounts and roles", "Plans and checkout simulation", "Invoices and CSV export"] },
-  { n: "03", t: "Shopify Storefront", serif: "asks plainly", k: "Shopify store", cat: "Stores & sites", w: "2 weeks", p: "from $250", tone: "stone",
-    d: "A store that loads fast and asks for the sale plainly.",
-    problem: "Pretty themes that bury the product.",
-    decision: "Product on the first screen, filters that work, cart without friction.",
-    deliverables: ["Theme build", "Quick view and filters", "Cart and checkout simulation"] },
-  { n: "04", t: "B2B SaaS Website", serif: "one argument", k: "Website", cat: "Stores & sites", w: "2 weeks", p: "from $350", tone: "paper",
-    d: "One argument, made well, for people who buy software.",
-    problem: "Feature lists nobody reads.",
-    decision: "Outcome headline, proof beside every claim.",
-    deliverables: ["Landing page system", "Pricing and FAQ", "Analytics hooks"] },
-  { n: "05", t: "Support Agent", serif: "cites its source", k: "Automated agent", cat: "Agents", w: "3 weeks", p: "from $250", tone: "stone",
-    d: "Answers from your documents. Cites its source. Knows when to stop.",
-    problem: "Support queues full of repeat questions.",
-    decision: "Grounded answers with citations, handoff on doubt.",
-    deliverables: ["Document ingestion", "Cited chat answers", "Eval set and handoff queue"] },
-  { n: "06", t: "Ops Dashboard", serif: "exceptions first", k: "SaaS product", cat: "SaaS", w: "4 weeks", p: "from $750", tone: "ink",
-    d: "Workflows, approvals, a live log. The business at a glance.",
-    problem: "Operations scattered across tools.",
-    decision: "One screen, exceptions first.",
-    deliverables: ["KPIs and live log", "Workflow runs", "Approvals and integrations"] },
+const EMAIL="contact.zulfi3402135@icloud.com";
+type Build={id:string;n:string;title:string;tag:string;kind:string;weeks:string;price:string;problem:string;decision:string;deliver:string[]};
+const BUILDS:Build[]=[
+{id:"reception",n:"01",title:"THE RECEPTIONIST",tag:"answers while you sleep",kind:"Automated agent",weeks:"1–2 wks",price:"from $250",problem:"Calls and messages arrive after hours. Nobody answers, so the booking goes to whoever replies first.",decision:"One agent across phone and chat, wired to a real calendar. It books, reschedules, and hands off the moment a human is needed.",deliver:["Booking + reschedule flow","Calendar sync","Human handoff rules","Call / chat log"]},
+{id:"portal",n:"02",title:"THE CLIENT PORTAL",tag:"one door for every client",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Clients chase invoices, files and updates across email threads. The work is done; the chasing eats the week.",decision:"A single signed-in portal: projects, invoices, files, approvals. Clients self-serve; you stop forwarding PDFs.",deliver:["Accounts + roles","Invoicing + payments","File vault","Approval trail"]},
+{id:"store",n:"03",title:"THE STOREFRONT",tag:"a shop that loads like a poster",kind:"Shopify store",weeks:"1–3 wks",price:"from $250",problem:"A default theme, slow pages, and a checkout that leaks buyers between cart and payment.",decision:"A stripped, fast storefront with one argument per product page and nothing between the buyer and checkout.",deliver:["Custom theme","Product pages that argue","Fast checkout path","Launch checklist"]},
+{id:"argument",n:"04",title:"ONE ARGUMENT",tag:"a site with a single spine",kind:"Website",weeks:"1–2 wks",price:"from $350",problem:"Feature lists nobody reads. Visitors leave unsure what the product does or why it matters.",decision:"The whole site built around one claim, proved section by section, ending in one action. No filler sections.",deliver:["Message + structure","Design + build","Motion system","Analytics wired"]},
+{id:"answers",n:"05",title:"CITED ANSWERS",tag:"support that shows its sources",kind:"Automated agent",weeks:"2–3 wks",price:"from $250",problem:"Support answers are slow, inconsistent, and sometimes invented. Trust dies on the first wrong reply.",decision:"An agent that answers only from your documents and cites the exact passage. No source, no answer — it escalates.",deliver:["Document ingestion","Cited replies","Escalation path","Accuracy checks"]},
+{id:"ops",n:"06",title:"THE OPS BOARD",tag:"the business on one screen",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Orders, tasks and approvals scattered across five tools. Nobody sees the whole operation at once.",decision:"One board pulling every queue into a single view, with approvals where the work actually happens.",deliver:["Live queues","Approval actions","Alerts that matter","Weekly digest"]},
 ];
-const filters = ["All", "Agents", "SaaS", "Stores & sites"];
-const rates: [string, string, string?][] = [
-  ["Audit — credited toward your build", "$50", "Start here"],
-  ["Automated agent", "from $250"],
-  ["Shopify store", "from $250"],
-  ["Website", "from $350"],
-  ["SaaS product", "from $750"],
-  ["Monthly retainer", "$250 / mo"],
-];
-const steps = [
-  ["01", "Audit", "Your product, your bottleneck, one honest recommendation. $50, credited if we build."],
-  ["02", "Scope in writing", "Fixed scope, fixed price, ship date agreed before work starts."],
-  ["03", "Build in the open", "You see progress as it happens, not a reveal at the end."],
-  ["04", "Ship on the date", "On the date agreed — or you hear why before the date, not after."],
-];
-const faqs = [
-  ["What does the $50 audit include?", "A review of what you have, the bottleneck that matters most, and one written recommendation with a fixed price and ship date if we build. The $50 comes off the build price."],
-  ["Why one build at a time?", "Because divided attention is how dates slip. Your build is the only one in the chair until it ships."],
-  ["Are the builds shown real client work?", "No — they are concept builds with simulated data, labelled as such. They show the standard and the scope you can buy, not invented clients."],
-  ["What do you need from me to start?", "What you are building, who it is for, and when it has to ship. Everything else is scoped in the audit."],
-];
-const EMAIL = "contact.zulfi3402135@icloud.com";
-const MANIFESTO = "Most founders do not need more features. They need one product, finished properly, in front of customers — on a date agreed before the work began.";
-const estimateTypes = [
-  { label: "Automated agent", base: 250 },
-  { label: "Shopify store", base: 250 },
-  { label: "Website", base: 350 },
-  { label: "SaaS product", base: 750 },
-];
+const RATES=[["Audit — credited toward your build","$50"],["Automated agent","from $250"],["Shopify store","from $250"],["Website","from $350"],["SaaS product","from $750"],["Retainer, after launch","$250 / mo"]];
+const TYPES=[{label:"Automated agent",base:250},{label:"Shopify store",base:250},{label:"Website",base:350},{label:"SaaS product",base:750}];
+const WEEKS=["Mon 5 Jan 2027","Mon 12 Jan 2027","Mon 19 Jan 2027","Mon 26 Jan 2027"];
+const FAQS=[["Why one slot at a time?","Because divided attention is how ship dates slip. Your build is the only build until it ships. That is the whole mechanism — scarcity is not a tactic here, it is the schedule."],["What does the $50 audit actually do?","You send what you have. You get a written plan: scope, price, ship date, and what I would cut. If you proceed, the $50 comes off the build. If not, the plan is yours to keep."],["Are these builds real client work?","No — they are concept builds with simulated data, labelled as such. They show how I think and build. I would rather show honest concepts than invent clients."],["What do you need from me to start?","One call, your existing materials, and decisions within a day when I ask. Slow feedback is the only thing that moves a ship date, and I will tell you the moment it does."],["What happens after launch?","A retainer at $250/mo covers fixes, small features and monitoring — or you take the keys and run it yourself. Everything is documented either way."]];
 
-function Split({ text }: { text: string }) {
-  return (
-    <span aria-label={text}>
-      {text.split("").map((c, i) => (
-        <span key={i} className="split-char" aria-hidden="true">{c === " " ? " " : c}</span>
-      ))}
-    </span>
-  );
+function Plate({id}:{id:string}){
+ const ink="#0B2E2A",lime="#D8FF3E",paper="#F2F0E4";
+ if(id==="reception")return(<svg viewBox="0 0 560 420" role="img" aria-label="Waveform becoming a calendar"><rect width="560" height="420" fill={ink}/>{[0,1,2,3,4,5,6,7,8,9,10,11].map(i=><rect key={i} x={40+i*26} y={210-Math.abs(Math.sin(i*1.4))*120} width="12" height={Math.abs(Math.sin(i*1.4))*240+10} fill={i===5?lime:paper}/>)}<rect x="380" y="70" width="140" height="280" fill="none" stroke={lime} strokeWidth="3"/>{[0,1,2,3].map(r=>[0,1,2].map(c=><rect key={r+"-"+c} x={396+c*40} y={100+r*58} width="28" height="42" fill={r===1&&c===1?lime:"none"} stroke={paper}/>))}<text x="40" y="392" fill={lime} fontFamily="Oswald" fontSize="17" letterSpacing="4">02:14 — BOOKED</text></svg>);
+ if(id==="portal")return(<svg viewBox="0 0 560 420" role="img" aria-label="One door opening onto client rows"><rect width="560" height="420" fill={paper}/><rect x="60" y="40" width="150" height="340" fill={ink}/><rect x="186" y="200" width="10" height="34" fill={lime}/>{[0,1,2,3,4].map(i=><g key={i}><rect x="260" y={60+i*66} width="240" height="44" fill={i===2?lime:"none"} stroke={ink} strokeWidth="2"/><rect x="276" y={76+i*66} width={90+i*18} height="10" fill={ink}/></g>)}<text x="60" y="410" fill={ink} fontFamily="Oswald" fontSize="16" letterSpacing="4">ONE DOOR. EVERY CLIENT.</text></svg>);
+ if(id==="store")return(<svg viewBox="0 0 560 420" role="img" aria-label="Three products on a shelf"><rect width="560" height="420" fill={lime}/>{[0,1,2].map(i=><g key={i}><rect x={70+i*160} y={90+i*36} width="110" height={190-i*36} fill={ink}/><rect x={88+i*160} y={112+i*36} width="74" height="12" fill={lime}/></g>)}<rect x="40" y="300" width="480" height="8" fill={ink}/><text x="40" y="362" fill={ink} fontFamily="Oswald" fontSize="20" letterSpacing="5">CART → PAID. NOTHING BETWEEN.</text></svg>);
+ if(id==="argument")return(<svg viewBox="0 0 560 420" role="img" aria-label="Poster with one claim"><rect width="560" height="420" fill={paper}/><text x="44" y="150" fill={ink} fontFamily="Anton" fontSize="92">ONE</text><text x="44" y="242" fill={ink} fontFamily="Anton" fontSize="92">CLAIM.</text><rect x="44" y="272" width="300" height="14" fill={lime}/><text x="44" y="340" fill={ink} fontFamily="Georgia" fontStyle="italic" fontSize="30">proved, section by section</text></svg>);
+ if(id==="answers")return(<svg viewBox="0 0 560 420" role="img" aria-label="Document flowing into a cited answer"><rect width="560" height="420" fill={ink}/><rect x="50" y="60" width="180" height="300" fill={paper}/>{[0,1,2,3,4,5].map(i=><rect key={i} x="72" y={92+i*40} width={i===2?136:110} height="12" fill={i===2?lime:ink}/>)}<path d="M250 210 H330" stroke={lime} strokeWidth="5"/><path d="M318 192 L344 210 L318 228" fill="none" stroke={lime} strokeWidth="5"/><rect x="360" y="110" width="160" height="200" fill="none" stroke={paper} strokeWidth="3"/><text x="380" y="170" fill={paper} fontFamily="Georgia" fontStyle="italic" fontSize="26">answer,</text><text x="380" y="210" fill={lime} fontFamily="Oswald" fontSize="17" letterSpacing="3">[SOURCE: P.4]</text></svg>);
+ return(<svg viewBox="0 0 560 420" role="img" aria-label="Operations queues on one board"><rect width="560" height="420" fill={ink}/>{[0,1,2].map(c=><g key={c}><rect x={50+c*170} y="50" width="140" height="300" fill="none" stroke={paper} strokeWidth="2"/>{[0,1,2,3].map(r=><rect key={r} x={66+c*170} y={76+r*66} width="108" height="46" fill={c===1&&r===1?lime:paper} opacity={c===1&&r===1?1:.28}/>)}</g>)}<text x="50" y="396" fill={lime} fontFamily="Oswald" fontSize="17" letterSpacing="4">EVERY QUEUE. ONE SCREEN.</text></svg>);
 }
+function Chars({text,cls}:{text:string;cls?:string}){return(<span className={cls} aria-label={text}>{text.split("").map((c,i)=><span key={i} className="ch" aria-hidden="true">{c===" "?"\u00A0":c}</span>)}</span>)}
 
-/* Drawn plate imagery — flat editorial diagrams, one per build. No stock, no gradients. */
-function Scene({ b, small }: { b: Build; small?: boolean }) {
-  const ink = b.tone === "ink" || b.tone === "accent" ? "#f3f0e8" : "#141310";
-  const faint = b.tone === "ink" || b.tone === "accent" ? "rgba(243,240,232,.4)" : "rgba(20,19,16,.35)";
-  const acc = b.tone === "accent" ? "#141310" : "#d63a0e";
-  return (
-    <div className={`${s.scene} ${s["tone_" + b.tone]} ${small ? s.sceneSmall : ""}`} aria-hidden="true">
-      <div className={s.sceneMeta}><span>{b.n} — {b.k}</span><span>Concept · simulated data</span></div>
-      <svg className={s.sceneSvg} data-plate-inner viewBox="0 0 800 520" role="presentation" focusable="false">
-        {b.n === "01" && (<g stroke={ink} fill="none" strokeWidth="3">
-          <circle cx="250" cy="260" r="150" /><circle cx="250" cy="260" r="104" stroke={faint} />
-          {[0,1,2,3,4,5,6].map(i => <line key={i} x1={170 + i * 27} y1={260 - [46,84,120,64,132,78,40][i]} x2={170 + i * 27} y2={260 + [46,84,120,64,132,78,40][i]} stroke={i === 4 ? acc : ink} strokeWidth="9" />)}
-          <rect x="470" y="110" width="260" height="300" /><line x1="470" y1="170" x2="730" y2="170" />
-          {[0,1,2,3].map(r => [0,1,2,3,4].map(c => <rect key={r+"-"+c} x={492 + c * 46} y={192 + r * 50} width="30" height="30" fill={r === 1 && c === 2 ? acc : "none"} stroke={faint} />))}
-          <path d="M400 260 H470" stroke={acc} strokeWidth="5" /></g>)}
-        {b.n === "02" && (<g stroke={ink} fill="none" strokeWidth="3">
-          <rect x="90" y="80" width="620" height="360" /><line x1="250" y1="80" x2="250" y2="440" /><line x1="90" y1="150" x2="710" y2="150" />
-          {[0,1,2,3].map(i => <line key={i} x1="120" y1={200 + i * 52} x2={i === 0 ? 220 : 196} y2={200 + i * 52} stroke={i === 0 ? acc : faint} strokeWidth="10" />)}
-          {[0,1,2].map(i => <g key={i}><rect x={286 + i * 140} y="182" width="116" height="92" /><line x1={306 + i * 140} y1="244" x2={356 + i * 140} y2="244" stroke={acc} strokeWidth="8" /></g>)}
-          {[0,1,2,3].map(i => <g key={i}><line x1="286" y1={322 + i * 30} x2="680" y2={322 + i * 30} stroke={faint} /><circle cx="300" cy={322 + i * 30} r="6" fill={i === 1 ? acc : ink} stroke="none" /></g>)}</g>)}
-        {b.n === "03" && (<g stroke={ink} fill="none" strokeWidth="3">
-          {[0,1,2].map(i => <g key={i}><rect x={100 + i * 215} y="90" width="180" height="300" />
-            {i === 0 && <circle cx="190" cy="220" r="62" fill={acc} stroke="none" />}
-            {i === 1 && <path d="M330 290 L405 150 L480 290 Z" fill={ink} stroke="none" />}
-            {i === 2 && <rect x="585" y="158" width="110" height="124" fill="none" stroke={acc} strokeWidth="10" />}
-            <line x1={124 + i * 215} y1="336" x2={214 + i * 215} y2="336" strokeWidth="9" />
-            <line x1={124 + i * 215} y1="362" x2={176 + i * 215} y2="362" stroke={faint} strokeWidth="9" /></g>)}
-          <line x1="100" y1="440" x2="700" y2="440" /><rect x="560" y="424" width="140" height="34" fill={acc} stroke="none" /></g>)}
-        {b.n === "04" && (<g stroke={ink} fill="none" strokeWidth="3">
-          <line x1="90" y1="110" x2="710" y2="110" /><circle cx="120" cy="110" r="10" fill={acc} stroke="none" />
-          <text x="88" y="268" fontFamily="Archivo, sans-serif" fontWeight="900" fontSize="118" letterSpacing="-4" fill={ink} stroke="none">ONE</text>
-          <text x="88" y="382" fontFamily="Archivo, sans-serif" fontWeight="900" fontSize="118" letterSpacing="-4" fill="none" stroke={ink}>ARGUMENT</text>
-          <line x1="560" y1="180" x2="700" y2="180" stroke={acc} strokeWidth="8" />
-          {[0,1,2].map(i => <line key={i} x1="560" y1={222 + i * 34} x2={700 - i * 34} y2={222 + i * 34} stroke={faint} strokeWidth="9" />)}
-          <rect x="90" y="424" width="170" height="40" fill={ink} stroke="none" /></g>)}
-        {b.n === "05" && (<g stroke={ink} fill="none" strokeWidth="3">
-          <rect x="100" y="80" width="250" height="360" />
-          {[0,1,2,3,4,5].map(i => <line key={i} x1="132" y1={140 + i * 46} x2={318 - (i % 3) * 40} y2={140 + i * 46} stroke={i === 2 ? acc : faint} strokeWidth="10" />)}
-          <path d="M350 260 H440" stroke={acc} strokeWidth="5" /><path d="M420 240 L445 260 L420 280" stroke={acc} strokeWidth="5" />
-          <rect x="470" y="120" width="240" height="110" /><line x1="500" y1="162" x2="660" y2="162" strokeWidth="10" /><line x1="500" y1="196" x2="600" y2="196" stroke={faint} strokeWidth="10" />
-          <rect x="470" y="280" width="240" height="110" stroke={acc} /><line x1="500" y1="322" x2="680" y2="322" strokeWidth="10" /><line x1="500" y1="356" x2="560" y2="356" stroke={acc} strokeWidth="10" /></g>)}
-        {b.n === "06" && (<g stroke={ink} fill="none" strokeWidth="3">
-          <line x1="100" y1="440" x2="700" y2="440" /><line x1="100" y1="440" x2="100" y2="90" />
-          {[0,1,2,3].map(i => <line key={i} x1="100" y1={140 + i * 84} x2="700" y2={140 + i * 84} stroke={faint} strokeDasharray="3 9" />)}
-          <polyline points="100,380 210,330 300,356 410,238 510,268 620,150 700,176" stroke={acc} strokeWidth="7" />
-          {[210,410,620].map((x, i) => <circle key={x} cx={x} cy={[330,238,150][i]} r="11" fill={ink} stroke="none" />)}
-          {[0,1,2,3,4].map(i => <rect key={i} x={140 + i * 112} y={440 - [70,110,88,150,124][i]} width="44" height={[70,110,88,150,124][i]} fill={faint} stroke="none" />)}</g>)}
-      </svg>
-      <div className={s.sceneFoot}><p>{b.d}</p><span className={s.sceneSerif}>{b.serif}</span></div>
+export default function AwardHome(){
+ const root=useRef<HTMLDivElement>(null);
+ const [load,setLoad]=useState(0);const [gone,setGone]=useState(false);
+ const [heroIdx,setHeroIdx]=useState(0);
+ const [open,setOpen]=useState<string|null>(null);
+ const [faq,setFaq]=useState<number|null>(0);
+ const [type,setType]=useState(3);const [rush,setRush]=useState(false);const [retainer,setRetainer]=useState(false);const [week,setWeek]=useState(0);
+ const [clock,setClock]=useState("");const [copied,setCopied]=useState(false);
+ useEffect(()=>{const tick=()=>setClock(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Karachi"}).format(new Date()));tick();const t=setInterval(tick,1000);return()=>clearInterval(t)},[]);
+ useEffect(()=>{const t=setInterval(()=>setHeroIdx(v=>(v+1)%BUILDS.length),3400);return()=>clearInterval(t)},[]);
+ const price=useMemo(()=>{const b=TYPES[type].base;const lo=Math.round(b*(rush?1.35:1));return{lo,hi:Math.round(lo*1.6)}},[type,rush]);
+ const claimHref=`mailto:${EMAIL}?subject=${encodeURIComponent("Claiming the January slot — "+TYPES[type].label)}&body=${encodeURIComponent(`Build: ${TYPES[type].label}\nStart: ${WEEKS[week]}\nEstimate shown: $${price.lo}–$${price.hi}${rush?" (rush)":""}${retainer?"\nRetainer after launch: yes ($250/mo)":""}\n\nFirst step: the $50 audit, credited toward the build.\n\nWhat I am building:\n`)}`;
+ useEffect(()=>{
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced){setLoad(100);setGone(true);return}
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis=new Lenis({lerp:.09,smoothWheel:true});
+  lenis.on("scroll",ScrollTrigger.update);
+  const raf=(time:number)=>lenis.raf(time*1000);
+  gsap.ticker.add(raf);gsap.ticker.lagSmoothing(0);
+  const counter={v:0};
+  const ctx=gsap.context(()=>{
+   gsap.to(counter,{v:100,duration:1.15,ease:"power2.inOut",onUpdate:()=>setLoad(Math.round(counter.v)),onComplete:()=>{
+     gsap.to(".loaderBar",{scaleX:1,duration:.2});
+     gsap.to(".loader",{yPercent:-100,duration:.85,ease:"power4.inOut",delay:.15,onComplete:()=>setGone(true)});
+     gsap.fromTo(".hero .ch",{yPercent:115,rotate:6},{yPercent:0,rotate:0,duration:1,stagger:.035,ease:"power4.out",delay:.55,clearProps:"transform"});
+     gsap.fromTo(".heroFade",{y:34,opacity:0},{y:0,opacity:1,duration:.9,stagger:.09,ease:"power3.out",delay:.8});
+     gsap.fromTo(".heroPlate",{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)",duration:1.1,ease:"power4.inOut",delay:.6});
+   }});
+   gsap.to(".heroGhost",{yPercent:26,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:true}});
+   gsap.to(".heroName",{yPercent:-8,opacity:.25,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:true}});
+   gsap.utils.toArray<HTMLElement>(".reveal").forEach(el=>{gsap.fromTo(el,{y:56,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 86%"}})});
+   gsap.utils.toArray<HTMLElement>(".lineReveal").forEach(el=>{gsap.fromTo(el.querySelectorAll(".ch"),{yPercent:115},{yPercent:0,duration:.9,stagger:.02,ease:"power4.out",scrollTrigger:{trigger:el,start:"top 85%"}})});
+   gsap.fromTo(".manifesto .w",{opacity:.14},{opacity:1,stagger:.06,ease:"none",scrollTrigger:{trigger:".manifesto",start:"top 72%",end:"bottom 55%",scrub:true}});
+   gsap.utils.toArray<HTMLElement>(".stackPanel").forEach((el,i,arr)=>{
+     if(i===arr.length-1)return;
+     gsap.to(el,{scale:.94,filter:"brightness(.55)",transformOrigin:"center top",ease:"none",scrollTrigger:{trigger:arr[i+1],start:"top bottom",end:"top top+=90",scrub:true}});
+   });
+   gsap.utils.toArray<HTMLElement>(".plateInner").forEach(el=>{gsap.fromTo(el,{yPercent:-7},{yPercent:7,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:true}})});
+   gsap.fromTo(".processLine",{scaleY:0},{scaleY:1,ease:"none",scrollTrigger:{trigger:".processSteps",start:"top 75%",end:"bottom 60%",scrub:true}});
+   gsap.to(".marqueeTrack",{xPercent:-50,repeat:-1,duration:22,ease:"none"});
+   gsap.to(".progressBar",{scaleX:1,ease:"none",scrollTrigger:{start:0,end:"max",scrub:.3}});
+   gsap.utils.toArray<HTMLElement>(".count").forEach(el=>{const end=Number(el.dataset.end||0);const o={v:0};gsap.to(o,{v:end,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 88%"},onUpdate:()=>{el.textContent=String(Math.round(o.v)).padStart(2,"0")}})});
+   gsap.utils.toArray<HTMLElement>(".magnetic").forEach(el=>{
+     const xTo=gsap.quickTo(el,"x",{duration:.4,ease:"power3"}),yTo=gsap.quickTo(el,"y",{duration:.4,ease:"power3"});
+     el.addEventListener("mousemove",e=>{const r=el.getBoundingClientRect();xTo((e.clientX-r.left-r.width/2)*.28);yTo((e.clientY-r.top-r.height/2)*.28)});
+     el.addEventListener("mouseleave",()=>{gsap.to(el,{x:0,y:0,duration:.7,ease:"elastic.out(1,.45)"})});
+   });
+  },root);
+  return()=>{ctx.revert();gsap.ticker.remove(raf);lenis.destroy()};
+ },[]);
+ const copy=async()=>{try{await navigator.clipboard.writeText(EMAIL);setCopied(true);setTimeout(()=>setCopied(false),2200)}catch{}};
+ const hero=BUILDS[heroIdx];
+ return(<div ref={root} className={s.page}>
+  <a className={s.skip} href="#work">Skip to work</a>
+  <div className={s.progressBar+" progressBar"} aria-hidden="true"/>
+  {!gone&&(<div className={s.loader+" loader"} aria-hidden="true"><div className={s.loaderTop}><span>ZULFIQAR ALI</span><span>FAISALABAD — PKT {clock}</span></div><div className={s.loaderNum}>{load}<span>%</span></div><div className={s.loaderTrack}><div className={s.loaderBar+" loaderBar"} style={{transform:`scaleX(${load/100})`}}/></div><p className={s.loaderTag}>one slot, <em>one ship date</em></p></div>)}
+  <header className={s.header}>
+   <a href="#top" className={s.logo}>ZULFIQAR<span>ALI</span><i/></a>
+   <nav aria-label="Main"><a href="#work">Work</a><a href="#process">Process</a><a href="#rates">Rates</a><a href="#faq">Answers</a></nav>
+   <div className={s.headMeta}><span>PKT {clock}</span><a className={s.headCta+" magnetic"} href="#claim">Claim the slot</a></div>
+  </header>
+
+  <main id="top">
+  <section className={s.hero+" hero"}>
+   <div className={s.heroGhost+" heroGhost"} aria-hidden="true">SLOT</div>
+   <div className={s.heroLeft}>
+    <p className={s.kicker+" heroFade"}><i/> ONE SLOT OPEN — JANUARY 2027</p>
+    <h1 className={s.heroName+" heroName"}><span className={s.mask}><Chars text="ZULFIQAR"/></span><span className={s.mask}><Chars text="ALI"/><em className={s.heroSerif}>builds</em></span></h1>
+    <p className={s.heroSub+" heroFade"}>SaaS products, automated agents, websites and Shopify stores for founders who need customers, not prototypes. <strong>One build at a time. Shipped on the date agreed.</strong></p>
+    <div className={s.heroActions+" heroFade"}>
+     <a href="#claim" className={s.btnLime+" magnetic"}>Claim the January slot</a>
+     <a href="#work" className={s.btnGhost}>See the six builds ↓</a>
     </div>
-  );
-}
+    <dl className={s.heroMeta+" heroFade"}>
+     <div><dt>Audit</dt><dd>$50 — credited</dd></div>
+     <div><dt>Builds from</dt><dd>$250</dd></div>
+     <div><dt>Based</dt><dd>Faisalabad, PK</dd></div>
+     <div><dt>Working</dt><dd>Worldwide, remote</dd></div>
+    </dl>
+   </div>
+   <div className={s.heroRight}>
+    <div className={s.heroPlate+" heroPlate"} key={hero.id}>
+     <div className={s.plateInner+" plateInner"}><Plate id={hero.id}/></div>
+     <div className={s.heroPlateMeta}><span>{hero.n} / 06 — {hero.kind.toUpperCase()}</span><em>{hero.tag}</em></div>
+    </div>
+    <div className={s.heroTabs} role="tablist" aria-label="Featured builds">
+     {BUILDS.map((b,i)=><button key={b.id} role="tab" aria-selected={i===heroIdx} className={i===heroIdx?s.tabOn:""} onClick={()=>setHeroIdx(i)}>{b.n}</button>)}
+    </div>
+    <p className={s.conceptNote}>Concept builds, simulated data — labelled honestly, always.</p>
+   </div>
+  </section>
 
-export default function AwardHome() {
-  const [open, setOpen] = useState<string | null>("01");
-  const [faqOpen, setFaqOpen] = useState<number | null>(0);
-  const [featured, setFeatured] = useState<Build>(builds[1]);
-  const [hover, setHover] = useState<Build | null>(null);
-  const [filter, setFilter] = useState("All");
-  const [time, setTime] = useState("--:--:--");
-  const [copied, setCopied] = useState(false);
-  const [loadPct, setLoadPct] = useState(0);
-  const [loaded, setLoaded] = useState(false);
-  const [estType, setEstType] = useState(3);
-  const [rush, setRush] = useState(false);
-  const [retainer, setRetainer] = useState(false);
-  const preview = useRef<HTMLDivElement>(null);
-  const pageRef = useRef<HTMLElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
-  const detailRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const pos = useRef({ x: -500, y: -500, tx: -500, ty: -500 });
+  <div className={s.marquee} aria-hidden="true"><div className={s.marqueeTrack+" marqueeTrack"}>{[0,1].map(k=><span key={k}>ONE SLOT&nbsp;<i>✦</i>&nbsp;ONE SHIP DATE&nbsp;<i>✦</i>&nbsp;FIXED SCOPE&nbsp;<i>✦</i>&nbsp;AUDIT $50 CREDITED&nbsp;<i>✦</i>&nbsp;</span>)}</div></div>
 
-  useEffect(() => {
-    const f = () => setTime(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Karachi" }).format(new Date()));
-    f(); const id = setInterval(f, 1000); return () => clearInterval(id);
-  }, []);
+  <section className={s.manifesto+" manifesto"}>
+   <p className={s.secLabel}>THE MECHANISM — 01</p>
+   <h2>{"Most freelancers sell hours. I sell a date. Your build is the only build until it ships — then the slot opens for the next founder.".split(" ").map((w,i)=><span key={i} className="w">{w} </span>)}</h2>
+   <div className={s.stats}>
+    <div><strong className="count" data-end="1">01</strong><span>slot at a time</span></div>
+    <div><strong className="count" data-end="6">06</strong><span>concept builds below</span></div>
+    <div><strong>$50</strong><span>audit, credited in full</span></div>
+    <div><strong className="count" data-end="4">04</strong><span>steps, no surprises</span></div>
+   </div>
+  </section>
 
-  /* floating index preview, lerped, clamped to viewport */
-  useEffect(() => {
-    if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    const loop = () => {
-      const p = pos.current;
-      p.x += (p.tx - p.x) * (reduced ? 1 : 0.12);
-      p.y += (p.ty - p.y) * (reduced ? 1 : 0.12);
-      if (preview.current) {
-        const w = 360, h = 258;
-        const x = Math.min(Math.max(p.x + 32, 12), window.innerWidth - w - 12);
-        const y = Math.min(Math.max(p.y - h / 2, 12), window.innerHeight - h - 12);
-        const tilt = reduced ? 0 : Math.max(-2.5, Math.min(2.5, (p.tx - p.x) * 0.018));
-        preview.current.style.transform = `translate3d(${x}px,${y}px,0) rotate(${tilt}deg)`;
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+  <section id="work" className={s.work}>
+   <div className={s.workHead}>
+    <p className={s.secLabelLight}>THE WORK — 02</p>
+    <h2 className={s.bigHead+" lineReveal"}><span className={s.mask}><Chars text="SIX BUILDS."/></span><span className={s.mask}><Chars text="ONE STANDARD."/></span></h2>
+    <p className={s.workIntro}>Each plate is a product metaphor: the thing itself, reduced to one image. Open a build for the problem, the decision, and exactly what ships.</p>
+   </div>
+   <div className={s.stack}>
+   {BUILDS.map((b,i)=>(
+    <article key={b.id} className={`${s.stackPanel} stackPanel ${i%2?s.panelLight:""}`}>
+     <div className={s.panelText}>
+      <p className={s.panelMeta}><span>{b.n} / 06</span><span>{b.kind}</span><span>{b.weeks}</span><span>{b.price}</span></p>
+      <h3>{b.title}</h3><p className={s.panelTag}><em>{b.tag}</em></p>
+      <p className={s.panelProblem}>{b.problem}</p>
+      <button className={s.openBtn} aria-expanded={open===b.id} onClick={()=>setOpen(open===b.id?null:b.id)}>{open===b.id?"Close the build −":"Open the build +"}</button>
+      {open===b.id&&(<div className={s.panelDetail}>
+       <p><strong>The decision.</strong> {b.decision}</p>
+       <ul>{b.deliver.map(d=><li key={d}>{d}</li>)}</ul>
+       <p className={s.sim}>Concept build, simulated data.</p>
+      </div>)}
+     </div>
+     <div className={s.panelPlate}><div className={s.plateInner+" plateInner"}><Plate id={b.id}/></div></div>
+    </article>))}
+   </div>
+  </section>
 
-  /* master motion — Webflow-type: Lenis + GSAP ScrollTrigger throughout */
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { setLoadPct(100); setLoaded(true); return; }
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ duration: 1.12, smoothWheel: true, touchMultiplier: 1.35 });
-    lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (t: number) => lenis.raf(t * 1000);
-    gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
-    lenis.stop();
+  <section id="process" className={s.process}>
+   <p className={s.secLabel}>THE PROCESS — 03</p>
+   <h2 className={s.bigHeadDark+" lineReveal"}><span className={s.mask}><Chars text="FOUR STEPS."/></span><span className={s.mask}><Chars text="NO SURPRISES."/></span></h2>
+   <div className={s.processSteps+" processSteps"}>
+    <div className={s.processLine+" processLine"} aria-hidden="true"/>
+    {[["01","AUDIT","$50, credited","You send what you have. You get scope, price and a ship date in writing — before you commit to anything else."],["02","CLAIM","the slot is yours","One build at a time means the calendar is real. Your start week is reserved, and nobody jumps the queue."],["03","BUILD","daily proof","Working links, not status theatre. You watch the product become real and decide fast when I ask."],["04","SHIP","on the date agreed","Launch, documentation, and the keys. Retainer at $250/mo if you want me on call — your choice, never a lock-in."]].map(st=>(
+     <div key={st[0]} className={s.step+" reveal"}><span className={s.stepNum}>{st[0]}</span><div><h3>{st[1]} <em>{st[2]}</em></h3><p>{st[3]}</p></div></div>))}
+   </div>
+  </section>
 
-    const ctx = gsap.context(() => {
-      const counter = { v: 0 };
-      gsap.timeline({ defaults: { ease: "power4.out" },
-        onComplete: () => { setLoaded(true); lenis.start(); ScrollTrigger.refresh(); } })
-        .to(counter, { v: 100, duration: 1, ease: "power2.inOut", onUpdate: () => setLoadPct(Math.round(counter.v)) })
-        .to("[data-load-bar]", { scaleX: 1, duration: 1, ease: "power2.inOut" }, 0)
-        .to("[data-load-fade]", { y: -24, opacity: 0, duration: 0.4, ease: "power3.in" }, "+=0.1")
-        .to("[data-curtain]", { yPercent: -100, duration: 0.9, ease: "power4.inOut", stagger: 0.06 }, "-=0.12")
-        .fromTo("[data-hero-char]", { yPercent: 116, rotate: 5 }, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.035, clearProps: "transform" }, "-=0.5")
-        .fromTo("[data-hero-line]", { scaleX: 0 }, { scaleX: 1, duration: 1, stagger: 0.08, ease: "power3.inOut" }, "-=0.85")
-        .fromTo("[data-hero-in]", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.08 }, "-=0.7")
-        .fromTo("[data-header-in]", { y: -56, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, "-=0.8");
+  <section id="rates" className={s.claimWrap}>
+   <div className={s.rates}>
+    <p className={s.secLabelDark}>THE RATES — 04</p>
+    <h2 className={s.bigHeadDark+" lineReveal"}><span className={s.mask}><Chars text="BEGINNER PRICES."/></span><span className={s.mask}><Chars text="SERIOUS STANDARD."/></span></h2>
+    <ul className={s.rateList}>{RATES.map(r=><li key={r[0]} className="reveal"><span>{r[0]}</span><strong>{r[1]}</strong></li>)}</ul>
+    <p className={s.rateNote}>Founding rates while the portfolio is young. The audit is the proof mechanism: $50 buys a written plan, and it comes off your build if you proceed.</p>
+   </div>
+   <div id="claim" className={s.ticket}>
+    <div className={s.ticketHead}><span>SLOT CLAIM</span><span>JAN 2027</span></div>
+    <label>What are we building?
+     <div className={s.chips}>{TYPES.map((t,i)=><button key={t.label} aria-pressed={type===i} className={type===i?s.chipOn:""} onClick={()=>setType(i)}>{t.label}</button>)}</div>
+    </label>
+    <label>Start week
+     <div className={s.chips}>{WEEKS.map((w,i)=><button key={w} aria-pressed={week===i} className={week===i?s.chipOn:""} onClick={()=>setWeek(i)}>{w.replace(" 2027","")}</button>)}</div>
+    </label>
+    <div className={s.toggles}>
+     <button aria-pressed={rush} className={rush?s.chipOn:""} onClick={()=>setRush(!rush)}>Rush delivery</button>
+     <button aria-pressed={retainer} className={retainer?s.chipOn:""} onClick={()=>setRetainer(!retainer)}>Retainer $250/mo</button>
+    </div>
+    <div className={s.ticketPrice}><span>Estimated range</span><strong>${price.lo}–${price.hi}</strong><small>Fixed in writing after the $50 audit. Audit credited in full.</small></div>
+    <a href={claimHref} className={s.claimBtn+" magnetic"}>Claim this slot →</a>
+    <p className={s.ticketFine}>Opens your email with the claim prefilled. No payment now — the audit comes first, and the slot is only yours once we agree the date in writing.</p>
+   </div>
+  </section>
 
-      gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
-      ScrollTrigger.create({ start: 90, end: "max", toggleClass: { targets: "[data-header]", className: s.topScrolled } });
+  <section id="faq" className={s.faq}>
+   <p className={s.secLabelLight}>PLAIN ANSWERS — 05</p>
+   <div className={s.faqGrid}>
+    <h2 className={s.bigHead+" lineReveal"}><span className={s.mask}><Chars text="ASKED"/></span><span className={s.mask}><Chars text="STRAIGHT."/></span></h2>
+    <div>{FAQS.map((f,i)=>(
+     <div key={f[0]} className={s.faqItem}>
+      <button aria-expanded={faq===i} onClick={()=>setFaq(faq===i?null:i)}><span>{f[0]}</span><i>{faq===i?"−":"+"}</i></button>
+      {faq===i&&<p>{f[1]}</p>}
+     </div>))}</div>
+   </div>
+  </section>
+  </main>
 
-      /* hero leaves: name rises slightly, serif line drifts opposite */
-      gsap.to("[data-hero-title]", { yPercent: 12, opacity: 0.25, ease: "none",
-        scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true } });
-      gsap.to("[data-hero-serif]", { xPercent: -6, ease: "none",
-        scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true } });
-
-      /* marquee, velocity-reactive */
-      const marquee = gsap.to("[data-marquee-track]", { xPercent: -50, duration: 26, ease: "none", repeat: -1 });
-      ScrollTrigger.create({ onUpdate: (self) => {
-        const v = gsap.utils.clamp(-3.5, 3.5, self.getVelocity() / -380);
-        gsap.to(marquee, { timeScale: 1 + Math.abs(v), duration: 0.3, overwrite: true,
-          onComplete: () => gsap.to(marquee, { timeScale: 1, duration: 0.9 }) });
-        gsap.to("[data-marquee]", { skewX: v * -1.2, duration: 0.4, overwrite: "auto" });
-      } });
-
-      /* pinned manifesto, word by word */
-      gsap.fromTo("[data-manifesto] .mword", { opacity: 0.14, y: 12 },
-        { opacity: 1, y: 0, stagger: 0.05, ease: "none",
-          scrollTrigger: { trigger: "[data-manifesto-wrap]", start: "top top", end: "+=120%", pin: true, scrub: 0.55, anticipatePin: 1 } });
-      gsap.fromTo("[data-manifesto-rule]", { scaleX: 0 }, { scaleX: 1, ease: "none",
-        scrollTrigger: { trigger: "[data-manifesto-wrap]", start: "top top", end: "+=120%", scrub: 0.55 } });
-
-      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-        const end = Number(el.dataset.count || 0); const obj = { v: 0 };
-        gsap.to(obj, { v: end, duration: 1.5, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          onUpdate: () => { el.textContent = String(Math.round(obj.v)).padStart(2, "0"); } });
-      });
-
-      gsap.utils.toArray<HTMLElement>("[data-split-scroll]").forEach((el) => {
-        gsap.fromTo(el.querySelectorAll(".split-char"), { yPercent: 112, rotate: 4 },
-          { yPercent: 0, rotate: 0, duration: 0.9, stagger: 0.026, ease: "power4.out", clearProps: "transform",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true } });
-      });
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.fromTo(el, { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", clearProps: "transform",
-          scrollTrigger: { trigger: el, start: "top 92%", once: true } });
-      });
-      gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((wrap) => {
-        gsap.fromTo(wrap.children, { y: 44, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.9, stagger: 0.09, ease: "power3.out", clearProps: "transform",
-            scrollTrigger: { trigger: wrap, start: "top 88%", once: true } });
-      });
-      /* plates: clip opens while the drawing parallaxes inside */
-      gsap.utils.toArray<HTMLElement>("[data-plate]").forEach((el) => {
-        gsap.fromTo(el, { clipPath: "inset(10% 6% 10% 6%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "center center", scrub: 0.8 } });
-        const inner = el.querySelector("[data-plate-inner]");
-        if (inner) gsap.fromTo(inner, { yPercent: -4, scale: 1.06 }, { yPercent: 4, scale: 1.06, ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } });
-      });
-      gsap.fromTo("[data-process-line]", { scaleX: 0 }, { scaleX: 1, ease: "none",
-        scrollTrigger: { trigger: "[data-process]", start: "top 78%", end: "bottom 60%", scrub: 0.5 } });
-      gsap.to("[data-footer-ghost]", { xPercent: 8, ease: "none",
-        scrollTrigger: { trigger: "[data-footer]", start: "top bottom", end: "bottom bottom", scrub: true } });
-    }, pageRef);
-
-    /* magnetic actions */
-    const mags = document.querySelectorAll<HTMLElement>("[data-magnetic]");
-    const move = (e: MouseEvent) => {
-      const el = e.currentTarget as HTMLElement; const r = el.getBoundingClientRect();
-      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: "power3.out" });
-      const inner = el.querySelector("[data-magnetic-inner]");
-      if (inner) gsap.to(inner, { x: (e.clientX - r.left - r.width / 2) * 0.13, y: (e.clientY - r.top - r.height / 2) * 0.13, duration: 0.4, ease: "power3.out" });
-    };
-    const leave = (e: MouseEvent) => {
-      gsap.to(e.currentTarget as HTMLElement, { x: 0, y: 0, duration: 0.85, ease: "elastic.out(1,0.38)" });
-      const inner = (e.currentTarget as HTMLElement).querySelector("[data-magnetic-inner]");
-      if (inner) gsap.to(inner, { x: 0, y: 0, duration: 0.85, ease: "elastic.out(1,0.38)" });
-    };
-    mags.forEach((el) => { el.addEventListener("mousemove", move); el.addEventListener("mouseleave", leave); });
-    return () => {
-      mags.forEach((el) => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", leave); });
-      ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); lenisRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!loaded || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo("[data-row]", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, ease: "power3.out", clearProps: "transform" });
-    ScrollTrigger.refresh();
-  }, [filter, loaded]);
-
-  useEffect(() => {
-    if (!loaded || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo("[data-feature-plate]", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.85, ease: "power4.inOut", clearProps: "clipPath" });
-    gsap.fromTo("[data-feature-in]", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, stagger: 0.07, ease: "power3.out", clearProps: "transform" });
-  }, [featured, loaded]);
-
-  const toggle = (n: string) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (open === n) {
-      const el = detailRefs.current[n];
-      if (el && !reduced) gsap.to(el, { height: 0, opacity: 0, duration: 0.5, ease: "power3.inOut",
-        onComplete: () => { setOpen(null); ScrollTrigger.refresh(); } });
-      else setOpen(null);
-      return;
-    }
-    setOpen(n);
-    requestAnimationFrame(() => {
-      const el = detailRefs.current[n];
-      if (el && !reduced) {
-        gsap.fromTo(el, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: 0.7, ease: "power3.inOut",
-          clearProps: "height", onComplete: () => ScrollTrigger.refresh() });
-        gsap.fromTo(el.querySelectorAll("[data-case-in]"), { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.75, stagger: 0.07, delay: 0.1, ease: "power3.out", clearProps: "transform" });
-      }
-    });
-  };
-
-  const go = (e: React.MouseEvent, id: string) => {
-    const target = document.getElementById(id);
-    if (!target) return;
-    e.preventDefault();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const jump = () => {
-      if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -64, immediate: reduced });
-      else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-    };
-    if (reduced) { jump(); return; }
-    gsap.timeline()
-      .set("[data-wipe]", { transformOrigin: "bottom" })
-      .to("[data-wipe]", { scaleY: 1, duration: 0.45, ease: "power4.inOut", stagger: 0.05 })
-      .add(jump)
-      .set("[data-wipe]", { transformOrigin: "top" })
-      .to("[data-wipe]", { scaleY: 0, duration: 0.55, ease: "power4.inOut", stagger: 0.05 }, "+=0.06");
-  };
-
-  const visible = builds.filter((b) => filter === "All" || b.cat === filter);
-  const estBase = estimateTypes[estType].base;
-  const estLow = Math.round(estBase * (rush ? 1.25 : 1));
-  const estHigh = Math.round(estBase * 1.4 * (rush ? 1.25 : 1));
-  const estMail = `mailto:${EMAIL}?subject=${encodeURIComponent("January build slot — " + estimateTypes[estType].label)}&body=${encodeURIComponent(
-    `Hello Zulfiqar,\n\nI am interested in a ${estimateTypes[estType].label.toLowerCase()}${rush ? " on a rush timeline" : ""}${retainer ? ", with monthly support after launch" : ""}.\nThe site estimate showed $${estLow}–$${estHigh}. I would like the $50 audit first.\n\nWhat I am building:\nWhen it has to ship:\n`)}`;
-
-  return (
-    <main ref={pageRef} className={s.page}
-      onMouseMove={(e) => { pos.current.tx = e.clientX; pos.current.ty = e.clientY; }}>
-      <a className={s.skip} href="#work">Skip to selected builds</a>
-      <div className={s.progress} data-progress aria-hidden="true" />
-
-      {!loaded && (
-        <div className={s.loader} aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => <div key={i} className={s.curtain} data-curtain style={{ left: `${i * 25}%` }} />)}
-          <div className={s.loaderInner} data-load-fade>
-            <p className={s.loaderMeta}><span>Zulfiqar Ali — Faisalabad</span><span>One slot, January 2027</span></p>
-            <p className={s.loaderPct}>{loadPct}<span>%</span></p>
-            <div className={s.loaderTrack}><div className={s.loaderBar} data-load-bar /></div>
-          </div>
-        </div>
-      )}
-      <div className={s.wipeWrap} aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => <div key={i} className={s.wipe} data-wipe style={{ left: `${i * 25}%` }} />)}
-      </div>
-
-      <header className={s.top} data-header data-header-in>
-        <a className={s.brand} href="#top" onClick={(e) => go(e, "top")} aria-label="Zulfiqar Ali, back to top">
-          Zulfiqar Ali<em>.</em><span className={s.brandSub}>Product engineer</span>
-        </a>
-        <nav className={s.nav} aria-label="Sections">
-          <a href="#work" onClick={(e) => go(e, "work")}>Work</a>
-          <a href="#index" onClick={(e) => go(e, "index")}>Index</a>
-          <a href="#rates" onClick={(e) => go(e, "rates")}>Rates</a>
-          <a href="#process" onClick={(e) => go(e, "process")}>Process</a>
-        </nav>
-        <span className={s.place}>Faisalabad — <time className={s.clock}>{time}</time> PKT</span>
-        <a data-magnetic className={s.cta} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>
-          <span data-magnetic-inner>Start a build</span>
-        </a>
-      </header>
-
-      {/* ---------- hero: the name is the image ---------- */}
-      <section className={s.hero} id="top" data-hero aria-label="Introduction">
-        <div className={s.heroMetaTop}>
-          <span data-hero-in><i className={s.dot} aria-hidden="true" /> One slot open — January 2027</span>
-          <span data-hero-in className={s.hideMobile}>SaaS · Agents · Websites · Shopify</span>
-          <span data-hero-in>Audit $50, credited</span>
-        </div>
-        <div className={s.rule} data-hero-line aria-hidden="true" />
-        <h1 data-hero-title aria-label="Zulfiqar Ali">
-          <span className={s.line}>{"ZULFIQAR".split("").map((c, i) => <span key={i} data-hero-char aria-hidden="true">{c}</span>)}</span>
-          <span className={`${s.line} ${s.line2}`}>
-            {"ALI".split("").map((c, i) => <span key={i} data-hero-char aria-hidden="true">{c}</span>)}
-            <em data-hero-char aria-hidden="true">.</em>
-            <span className={s.heroSerif} data-hero-serif aria-hidden="true">one build, finished properly</span>
-          </span>
-        </h1>
-        <div className={s.rule} data-hero-line aria-hidden="true" />
-        <div className={s.heroRow}>
-          <p className={s.heroLead} data-hero-in>
-            I build SaaS products, automated agents, websites and Shopify stores
-            for founders who need <span className={s.serif}>customers</span>, not prototypes.
-          </p>
-          <dl className={s.heroFacts} data-hero-in>
-            <div><dt>Availability</dt><dd>1 slot — Jan 2027</dd></div>
-            <div><dt>Scope</dt><dd>Fixed, in writing</dd></div>
-            <div><dt>First step</dt><dd>$50 audit, credited</dd></div>
-            <div><dt>Based</dt><dd>Faisalabad, PKT</dd></div>
-          </dl>
-          <div className={s.heroAction} data-hero-in>
-            <a data-magnetic className={s.bigCta} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>
-              <span data-magnetic-inner>Claim the January slot</span>
-            </a>
-            <a className={s.textLink} href="#work" onClick={(e) => go(e, "work")}>See the builds first</a>
-          </div>
-        </div>
-      </section>
-
-      <div className={s.marquee} data-marquee aria-hidden="true">
-        <div className={s.marqueeTrack} data-marquee-track>
-          {[0, 1].map((n) => <span key={n}>SaaS products&nbsp;&nbsp;—&nbsp;&nbsp;Automated agents&nbsp;&nbsp;—&nbsp;&nbsp;Websites&nbsp;&nbsp;—&nbsp;&nbsp;Shopify stores&nbsp;&nbsp;—&nbsp;&nbsp;<i>one slot, January 2027</i>&nbsp;&nbsp;—&nbsp;&nbsp;</span>)}
-        </div>
-      </div>
-
-      {/* ---------- featured diptych ---------- */}
-      <section className={s.feature} id="work" aria-labelledby="work-h">
-        <div className={s.label}>
-          <h2 id="work-h" data-split-scroll><Split text="Selected builds" /></h2>
-          <span>Concept builds, simulated data — the standard you can buy</span>
-          <span className={s.labelCount}>06</span>
-        </div>
-        <div className={s.diptych}>
-          <div className={s.featurePlate} data-plate data-feature-plate key={featured.n}>
-            <Scene b={featured} />
-          </div>
-          <div className={s.featureSide}>
-            <p className={s.micro} data-feature-in>{featured.n} / 06 — {featured.k}</p>
-            <h3 className={s.featureTitle} data-feature-in>{featured.t}</h3>
-            <p className={s.featureSerif} data-feature-in>{featured.serif}</p>
-            <p className={s.featureText} data-feature-in><strong>Problem.</strong> {featured.problem}<br /><strong>Decision.</strong> {featured.decision}</p>
-            <ul className={s.featureList} data-feature-in>
-              {featured.deliverables.map((d) => <li key={d}>{d}</li>)}
-            </ul>
-            <p className={s.featureMeta} data-feature-in>{featured.w} · {featured.p} · Concept build, simulated data</p>
-            <a data-magnetic data-feature-in className={s.caseCta}
-              href={`mailto:${EMAIL}?subject=${encodeURIComponent(featured.t + " — January slot")}`}>
-              <span data-magnetic-inner>Build something like this</span>
-            </a>
-            <div className={s.featureNav} role="group" aria-label="Choose a featured build">
-              {builds.map((b) => (
-                <button key={b.n} type="button" aria-pressed={featured.n === b.n}
-                  className={featured.n === b.n ? s.featureOn : ""} onClick={() => setFeatured(b)}>
-                  <span>{b.n}</span>{b.t}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- pinned manifesto ---------- */}
-      <section className={s.manifestoWrap} data-manifesto-wrap aria-label="How I work">
-        <p className={s.microLight}>The rule of the chair</p>
-        <p className={s.manifesto} data-manifesto>
-          {MANIFESTO.split(" ").map((w, i) => <span key={i} className="mword">{w} </span>)}
-        </p>
-        <div className={s.manifestoRule} data-manifesto-rule aria-hidden="true" />
-        <div className={s.stats}>
-          <div><strong><span data-count="1">01</span></strong><span>build slot at a time</span></div>
-          <div><strong><span data-count="6">06</span></strong><span>concept builds, labelled</span></div>
-          <div><strong>$<span data-count="50">50</span></strong><span>audit, credited in full</span></div>
-          <div><strong><span data-count="4">04</span></strong><span>steps, no surprises</span></div>
-        </div>
-      </section>
-
-      {/* ---------- hairline index ---------- */}
-      <section className={s.work} id="index" aria-labelledby="index-h">
-        <div className={s.label}>
-          <h2 id="index-h" data-split-scroll><Split text="The index" /></h2>
-          <span>Open a build for the detail</span>
-          <span className={s.labelCount}>{String(visible.length).padStart(2, "0")}</span>
-        </div>
-        <div className={s.filters} role="group" aria-label="Filter builds">
-          {filters.map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f}
-              className={filter === f ? s.filterOn : ""} onClick={() => setFilter(f)}>{f}</button>
-          ))}
-        </div>
-        {visible.map((b) => {
-          const isOpen = open === b.n;
-          return (
-            <article key={b.n} className={s.rowWrap} data-row>
-              <button type="button" className={s.row} aria-expanded={isOpen} aria-controls={`case-${b.n}`}
-                onClick={() => toggle(b.n)}
-                onMouseEnter={() => setHover(b)} onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(b)} onBlur={() => setHover(null)}>
-                <span className={s.num}>{b.n}</span>
-                <span className={s.title}>{b.t} <i>{b.serif}</i></span>
-                <span className={s.kind}>{b.k}</span>
-                <span className={s.weeks}>{b.w}</span>
-                <span className={s.price}>{b.p}</span>
-                <span className={s.meta} aria-hidden="true">{b.k} · {b.w} · {b.p}</span>
-                <span className={`${s.plus} ${isOpen ? s.plusOpen : ""}`} aria-hidden="true">+</span>
-              </button>
-              {isOpen && (
-                <div className={s.detail} id={`case-${b.n}`} role="region" aria-label={`${b.t} details`}
-                  ref={(el) => { detailRefs.current[b.n] = el; }}>
-                  <div data-case-in data-plate><Scene b={b} /></div>
-                  <div className={s.caseText}>
-                    <p data-case-in><strong>Problem.</strong> {b.problem}</p>
-                    <p data-case-in><strong>Decision.</strong> {b.decision}</p>
-                    <ul data-case-in>{b.deliverables.map((d) => <li key={d}>{d}</li>)}</ul>
-                    <p className={s.caseMeta} data-case-in>{b.w} · {b.p} · Concept build, simulated data</p>
-                    <a data-magnetic data-case-in className={s.caseCta}
-                      href={`mailto:${EMAIL}?subject=${encodeURIComponent(b.t + " — January slot")}`}>
-                      <span data-magnetic-inner>Build something like this</span>
-                    </a>
-                  </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
-        {hover && <div ref={preview} className={s.preview} aria-hidden="true"><Scene b={hover} small /></div>}
-      </section>
-
-      {/* ---------- rates + estimator diptych ---------- */}
-      <section className={s.rates} id="rates" aria-labelledby="rates-h">
-        <div className={s.label}>
-          <h2 id="rates-h" data-split-scroll><Split text="Rates, in writing" /></h2>
-          <span>Beginner rates, rising after first paid projects</span>
-          <span className={s.labelCount}>USD</span>
-        </div>
-        <div className={s.ratesGrid}>
-          <div data-stagger>
-            {rates.map((r) => (
-              <div key={r[0]} className={s.rate}>
-                <span>{r[0]}{r[2] && <em className={s.tag}>{r[2]}</em>}</span>
-                <strong>{r[1]}</strong>
-              </div>
-            ))}
-            <p className={s.ratesNote}>Every build starts with the $50 audit. If we go ahead, that $50 comes off the build price — in writing, before work starts.</p>
-          </div>
-          <div className={s.estimator} data-reveal aria-labelledby="est-h">
-            <p className={s.micro}>Estimate your build</p>
-            <h3 id="est-h">What would yours <span className={s.serif}>cost?</span></h3>
-            <div className={s.estTypes} role="group" aria-label="Build type">
-              {estimateTypes.map((t, i) => (
-                <button key={t.label} type="button" aria-pressed={estType === i}
-                  className={estType === i ? s.estOn : ""} onClick={() => setEstType(i)}>
-                  {t.label}<span>from ${t.base}</span>
-                </button>
-              ))}
-            </div>
-            <label className={s.estToggle}>
-              <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-              <span>Rush timeline <small>+25%</small></span>
-            </label>
-            <label className={s.estToggle}>
-              <input type="checkbox" checked={retainer} onChange={(e) => setRetainer(e.target.checked)} />
-              <span>Monthly support after launch <small>$250 / mo</small></span>
-            </label>
-            <p className={s.estResult} aria-live="polite">
-              <span>Estimated range</span>
-              <strong>${estLow.toLocaleString()} – ${estHigh.toLocaleString()}</strong>
-              {retainer && <small>plus $250 / mo support</small>}
-            </p>
-            <a data-magnetic className={s.bigCta} href={estMail}>
-              <span data-magnetic-inner>Start with the $50 audit</span>
-            </a>
-            <p className={s.estNote}>An estimate, not a quote. The audit fixes the exact price and ship date in writing.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- process ---------- */}
-      <section className={s.process} id="process" aria-labelledby="process-h" data-process>
-        <div className={s.label}>
-          <h2 id="process-h" data-split-scroll><Split text="How the slot runs" /></h2>
-          <span>Four steps, no surprises</span>
-          <span className={s.labelCount}>04</span>
-        </div>
-        <div className={s.processLine} data-process-line aria-hidden="true" />
-        <div data-stagger>
-          {steps.map((st) => (
-            <div key={st[0]} className={s.step}>
-              <span className={s.stepNum}>{st[0]}</span>
-              <h3>{st[1]}</h3>
-              <p>{st[2]}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- FAQ diptych ---------- */}
-      <section className={s.faq} aria-labelledby="faq-h">
-        <div className={s.faqSide}>
-          <p className={s.micro}>Before you write</p>
-          <h2 id="faq-h" data-split-scroll><Split text="Plain answers" /></h2>
-          <p data-reveal>Anything else, ask in the email. You get a plain answer either way — including if the slot does not fit.</p>
-        </div>
-        <div>
-          {faqs.map((f, i) => (
-            <div key={f[0]} className={s.faqItem}>
-              <button type="button" aria-expanded={faqOpen === i} aria-controls={`faq-${i}`}
-                onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
-                <span>{f[0]}</span>
-                <span className={`${s.plus} ${faqOpen === i ? s.plusOpen : ""}`} aria-hidden="true">+</span>
-              </button>
-              {faqOpen === i && <p id={`faq-${i}`} className={s.faqAnswer}>{f[1]}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- footer ---------- */}
-      <footer className={s.footer} data-footer>
-        <div className={s.footerGhost} data-footer-ghost aria-hidden="true">JANUARY — JANUARY</div>
-        <p className={s.microLight}>One slot — January 2027</p>
-        <p className={s.footBig} data-split-scroll><Split text="January has" /><br /><Split text="one chair" /><em>.</em></p>
-        <p className={s.footSub} data-reveal>
-          Tell me what you are building and when it has to ship. I reply with whether
-          the slot fits — <span className={s.serifLight}>plainly, either way.</span>
-        </p>
-        <div className={s.footActions} data-reveal>
-          <a data-magnetic className={s.mail} href={`mailto:${EMAIL}?subject=January%20build%20slot`}>
-            <span data-magnetic-inner>{EMAIL}</span>
-          </a>
-          <button type="button" data-magnetic className={s.copy} aria-live="polite"
-            onClick={async () => { try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); } }}>
-            <span data-magnetic-inner>{copied ? "Copied" : "Copy email"}</span>
-          </button>
-          <button type="button" data-magnetic className={s.copy} onClick={(e) => go(e, "top")}>
-            <span data-magnetic-inner>Back to top ↑</span>
-          </button>
-        </div>
-        <div className={s.foot}>
-          <span>© 2026 Zulfiqar Ali — Faisalabad, Pakistan</span>
-          <span>Concept builds, simulated data</span>
-          <span>{time} PKT</span>
-        </div>
-      </footer>
-    </main>
-  );
+  <footer className={s.footer}>
+   <p className={s.footerTag}><em>one slot,</em> one ship date.</p>
+   <a href="#claim" className={s.footerCta+" magnetic"}>Claim January →</a>
+   <div className={s.footerMeta}>
+    <button onClick={copy}>{copied?"Copied ✓":EMAIL}</button>
+    <span>Faisalabad, Pakistan — PKT {clock}</span>
+    <a href="#top">Back to top ↑</a>
+   </div>
+   <div className={s.footerName} aria-hidden="true">ZULFIQAR ALI</div>
+  </footer>
+ </div>);
 }
