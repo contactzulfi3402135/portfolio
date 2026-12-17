@@ -1,39 +1,24 @@
-import type { Metadata } from "next";
-import { Marcellus, Jost } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const marcellus = Marcellus({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const jost = Jost({
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Zulfiqar Ali — One commission at a time",
-  description:
-    "Product engineer in Faisalabad. SaaS products, automated agents, Shopify stores and websites, built one commission at a time and shipped on the date agreed. Beginner rates from $50.",
-  metadataBase: new URL("https://portfolio-iota-eosin-mtc60ynxo3.vercel.app"),
-  openGraph: {
-    title: "Zulfiqar Ali — One commission at a time",
-    description:
-      "One build slot. One ship date agreed before work starts. Beginner rates, in writing.",
-    type: "website",
-  },
+  title: "Zulfiqar Ali — One build at a time",
+  description: "Product engineer in Faisalabad. One build slot at a time, shipped on the date agreed. Automated agents, Shopify stores, websites and SaaS products.",
 };
+export const viewport: Viewport = { themeColor: "#F4F4F0" };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${marcellus.variable} ${jost.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${hanken.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      </head>
       <body>{children}</body>
     </html>
   );
