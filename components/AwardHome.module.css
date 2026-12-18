@@ -161,3 +161,57 @@
 @media(prefers-reduced-motion:reduce){
  .loader{display:none}.kicker i{animation:none}
 }
+
+/* Overflow + motion pass (prepared 2026-12-18): grid blowout was the root
+   cause — oversized display type in half-width columns pushed tracks wider
+   than the viewport, and offset shadows/ghost type spilled at the edges. */
+.hero{overflow:clip}
+.loader{overflow:hidden}
+.heroLeft,.heroRight,.stackPanel>*,.claimWrap>*,.faqGrid>*,.step>*,.stats>*,.heroMeta>*{min-width:0}
+.mask{max-width:100%}
+.heroGhost{left:0;max-width:100%}
+.heroName{font-size:clamp(60px,9.6vw,168px)}
+.bigHead,.bigHeadDark{font-size:clamp(42px,7vw,116px)}
+.claimWrap .bigHeadDark{font-size:clamp(38px,4.9vw,82px)}
+.faqGrid .bigHead{font-size:clamp(42px,6vw,100px)}
+.footerName{font-size:clamp(44px,11.4vw,196px);max-width:100%}
+.heroPlate{box-shadow:12px 12px 0 var(--ink);margin-right:12px}
+.panelPlate{box-shadow:12px 12px 0 rgba(216,255,62,.85);margin-right:12px}
+.panelLight .panelPlate{box-shadow:12px 12px 0 var(--ink)}
+.ticket{box-shadow:12px 12px 0 var(--ink);margin-right:12px}
+.logo,.headCta{white-space:nowrap}
+.heroTabs button{min-width:0}
+.rateList li{flex-wrap:wrap}
+.ticketHead{flex-wrap:wrap;gap:8px}
+.marqueeTrack{will-change:transform}
+/* Visible motion beyond the hero: plate crossfade on tab change, button
+   fill sweeps, FAQ ease, plate hover zoom. Scroll motion lives in the
+   component (velocity marquee, panel clip reveals, ticket/footer scrub). */
+.heroPlate{animation:plateIn .55s cubic-bezier(.65,0,.35,1)}
+@keyframes plateIn{from{opacity:0;transform:translateY(18px) rotate(-.6deg)}to{opacity:1;transform:none}}
+.btnLime,.headCta,.claimBtn,.footerCta{position:relative;overflow:hidden;isolation:isolate;transition:color .3s}
+.btnLime::before,.headCta::before,.claimBtn::before,.footerCta::before{content:"";position:absolute;inset:0;background:var(--ink);transform:translateY(101%);transition:transform .38s cubic-bezier(.65,0,.35,1);z-index:-1}
+.claimBtn::before{background:var(--paper)}
+.btnLime:hover,.headCta:hover,.footerCta:hover{color:var(--lime)}
+.claimBtn:hover{color:var(--ink)}
+.btnLime:hover::before,.headCta:hover::before,.claimBtn:hover::before,.footerCta:hover::before{transform:none}
+.panelPlate svg{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.stackPanel:hover .panelPlate svg{transform:scale(1.04)}
+.faqItem p{animation:faqIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes faqIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.panelDetail{animation:faqIn .5s cubic-bezier(.22,1,.36,1)}
+@media(max-width:600px){
+ .heroPlate,.panelPlate,.ticket{box-shadow:8px 8px 0 var(--ink);margin-right:8px}
+ .panelPlate{box-shadow:8px 8px 0 rgba(216,255,62,.85)}
+ .header{padding:12px 16px;gap:12px}
+ .headCta{padding:10px 14px}
+ .logo{font-size:20px}
+ .loaderNum{font-size:clamp(96px,30vw,160px)}
+ .bigHead,.bigHeadDark{font-size:clamp(38px,12vw,58px)}
+ .claimWrap .bigHeadDark{font-size:clamp(36px,11vw,52px)}
+ .footerName{font-size:clamp(40px,13vw,72px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .heroPlate,.faqItem p,.panelDetail{animation:none}
+ .panelPlate svg{transition:none}
+}

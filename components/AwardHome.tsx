@@ -71,7 +71,15 @@ export default function AwardHome(){
    });
    gsap.utils.toArray<HTMLElement>(".plateInner").forEach(el=>{gsap.fromTo(el,{yPercent:-7},{yPercent:7,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:true}})});
    gsap.fromTo(".processLine",{scaleY:0},{scaleY:1,ease:"none",scrollTrigger:{trigger:".processSteps",start:"top 75%",end:"bottom 60%",scrub:true}});
-   gsap.to(".marqueeTrack",{xPercent:-50,repeat:-1,duration:22,ease:"none"});
+   const marqueeTween=gsap.to(".marqueeTrack",{xPercent:-50,repeat:-1,duration:22,ease:"none"});
+   ScrollTrigger.create({start:0,end:"max",onUpdate:self=>{const v=gsap.utils.clamp(-4,4,self.getVelocity()/-220);gsap.to(marqueeTween,{timeScale:1+Math.abs(v),duration:.3,overwrite:true,onComplete:()=>gsap.to(marqueeTween,{timeScale:1,duration:.8})});gsap.to(".marqueeTrack",{skewX:v,duration:.3,overwrite:"auto"})}});
+   gsap.utils.toArray<HTMLElement>(".stackPanel").forEach(el=>{
+     gsap.fromTo(el.querySelector(".panelPlate"),{clipPath:"inset(12% 8% 12% 8%)",rotate:1.2},{clipPath:"inset(0% 0% 0% 0%)",rotate:0,duration:1.1,ease:"power4.out",scrollTrigger:{trigger:el,start:"top 78%"}});
+     gsap.fromTo(el.querySelectorAll(".panelMeta,.panelText h3,.panelTag,.panelProblem,.openBtn"),{y:44,opacity:0},{y:0,opacity:1,duration:.9,stagger:.08,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 78%"}});
+   });
+   gsap.fromTo(".ticket",{y:70,rotate:1.6},{y:0,rotate:0,ease:"none",scrollTrigger:{trigger:".claimWrap",start:"top 85%",end:"top 35%",scrub:true}});
+   gsap.fromTo(".footerName",{xPercent:4},{xPercent:-4,ease:"none",scrollTrigger:{trigger:".footer",start:"top bottom",end:"bottom bottom",scrub:true}});
+   gsap.utils.toArray<HTMLElement>(".step").forEach((el,i)=>{gsap.fromTo(el.querySelector(".stepNum"),{x:i%2?36:-36,opacity:0},{x:0,opacity:1,duration:.9,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 85%"}})});
    gsap.to(".progressBar",{scaleX:1,ease:"none",scrollTrigger:{start:0,end:"max",scrub:.3}});
    gsap.utils.toArray<HTMLElement>(".count").forEach(el=>{const end=Number(el.dataset.end||0);const o={v:0};gsap.to(o,{v:end,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 88%"},onUpdate:()=>{el.textContent=String(Math.round(o.v)).padStart(2,"0")}})});
    gsap.utils.toArray<HTMLElement>(".magnetic").forEach(el=>{
@@ -146,18 +154,18 @@ export default function AwardHome(){
    <div className={s.stack}>
    {BUILDS.map((b,i)=>(
     <article key={b.id} className={`${s.stackPanel} stackPanel ${i%2?s.panelLight:""}`}>
-     <div className={s.panelText}>
-      <p className={s.panelMeta}><span>{b.n} / 06</span><span>{b.kind}</span><span>{b.weeks}</span><span>{b.price}</span></p>
-      <h3>{b.title}</h3><p className={s.panelTag}><em>{b.tag}</em></p>
-      <p className={s.panelProblem}>{b.problem}</p>
-      <button className={s.openBtn} aria-expanded={open===b.id} onClick={()=>setOpen(open===b.id?null:b.id)}>{open===b.id?"Close the build −":"Open the build +"}</button>
+     <div className={s.panelText+" panelText"}>
+      <p className={s.panelMeta+" panelMeta"}><span>{b.n} / 06</span><span>{b.kind}</span><span>{b.weeks}</span><span>{b.price}</span></p>
+      <h3>{b.title}</h3><p className={s.panelTag+" panelTag"}><em>{b.tag}</em></p>
+      <p className={s.panelProblem+" panelProblem"}>{b.problem}</p>
+      <button className={s.openBtn+" openBtn"} aria-expanded={open===b.id} onClick={()=>setOpen(open===b.id?null:b.id)}>{open===b.id?"Close the build −":"Open the build +"}</button>
       {open===b.id&&(<div className={s.panelDetail}>
        <p><strong>The decision.</strong> {b.decision}</p>
        <ul>{b.deliver.map(d=><li key={d}>{d}</li>)}</ul>
        <p className={s.sim}>Concept build, simulated data.</p>
       </div>)}
      </div>
-     <div className={s.panelPlate}><div className={s.plateInner+" plateInner"}><Plate id={b.id}/></div></div>
+     <div className={s.panelPlate+" panelPlate"}><div className={s.plateInner+" plateInner"}><Plate id={b.id}/></div></div>
     </article>))}
    </div>
   </section>
@@ -168,18 +176,18 @@ export default function AwardHome(){
    <div className={s.processSteps+" processSteps"}>
     <div className={s.processLine+" processLine"} aria-hidden="true"/>
     {[["01","AUDIT","$50, credited","You send what you have. You get scope, price and a ship date in writing — before you commit to anything else."],["02","CLAIM","the slot is yours","One build at a time means the calendar is real. Your start week is reserved, and nobody jumps the queue."],["03","BUILD","daily proof","Working links, not status theatre. You watch the product become real and decide fast when I ask."],["04","SHIP","on the date agreed","Launch, documentation, and the keys. Retainer at $250/mo if you want me on call — your choice, never a lock-in."]].map(st=>(
-     <div key={st[0]} className={s.step+" reveal"}><span className={s.stepNum}>{st[0]}</span><div><h3>{st[1]} <em>{st[2]}</em></h3><p>{st[3]}</p></div></div>))}
+     <div key={st[0]} className={s.step+" step reveal"}><span className={s.stepNum+" stepNum"}>{st[0]}</span><div><h3>{st[1]} <em>{st[2]}</em></h3><p>{st[3]}</p></div></div>))}
    </div>
   </section>
 
-  <section id="rates" className={s.claimWrap}>
+  <section id="rates" className={s.claimWrap+" claimWrap"}>
    <div className={s.rates}>
     <p className={s.secLabelDark}>THE RATES — 04</p>
     <h2 className={s.bigHeadDark+" lineReveal"}><span className={s.mask}><Chars text="BEGINNER PRICES."/></span><span className={s.mask}><Chars text="SERIOUS STANDARD."/></span></h2>
     <ul className={s.rateList}>{RATES.map(r=><li key={r[0]} className="reveal"><span>{r[0]}</span><strong>{r[1]}</strong></li>)}</ul>
     <p className={s.rateNote}>Founding rates while the portfolio is young. The audit is the proof mechanism: $50 buys a written plan, and it comes off your build if you proceed.</p>
    </div>
-   <div id="claim" className={s.ticket}>
+   <div id="claim" className={s.ticket+" ticket"}>
     <div className={s.ticketHead}><span>SLOT CLAIM</span><span>JAN 2027</span></div>
     <label>What are we building?
      <div className={s.chips}>{TYPES.map((t,i)=><button key={t.label} aria-pressed={type===i} className={type===i?s.chipOn:""} onClick={()=>setType(i)}>{t.label}</button>)}</div>
@@ -210,7 +218,7 @@ export default function AwardHome(){
   </section>
   </main>
 
-  <footer className={s.footer}>
+  <footer className={s.footer+" footer"}>
    <p className={s.footerTag}><em>one slot,</em> one ship date.</p>
    <a href="#claim" className={s.footerCta+" magnetic"}>Claim January →</a>
    <div className={s.footerMeta}>
@@ -218,7 +226,7 @@ export default function AwardHome(){
     <span>Faisalabad, Pakistan — PKT {clock}</span>
     <a href="#top">Back to top ↑</a>
    </div>
-   <div className={s.footerName} aria-hidden="true">ZULFIQAR ALI</div>
+   <div className={s.footerName+" footerName"} aria-hidden="true">ZULFIQAR ALI</div>
   </footer>
  </div>);
 }
