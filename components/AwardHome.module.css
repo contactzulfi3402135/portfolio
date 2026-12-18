@@ -215,3 +215,58 @@
  .heroPlate,.faqItem p,.panelDetail{animation:none}
  .panelPlate svg{transition:none}
 }
+
+/* Top-freelancer details pass: headline/profile/services/contact only.
+   Same teal/chartreuse system, overflow guards on every new grid. */
+.heroRole{font-family:var(--font-cond);letter-spacing:.22em;text-transform:uppercase;font-size:clamp(15px,1.5vw,19px);color:var(--lime);margin:26px 0 0}
+.heroMeta{grid-template-columns:repeat(3,1fr)}
+.about{background:var(--paper);color:var(--ink);padding:clamp(72px,12vh,140px) clamp(20px,4vw,56px);overflow:clip}
+.aboutGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,80px);align-items:start}
+.aboutGrid>*,.svcRow>*,.contactGrid>*{min-width:0}
+.about .bigHeadDark{font-size:clamp(42px,5.8vw,96px)}
+.aboutBio{font-size:clamp(20px,2vw,27px);line-height:1.5;max-width:30em;margin:34px 0 0;font-weight:500}
+.aboutPlate{margin-top:44px;box-shadow:12px 12px 0 var(--ink);margin-right:12px;overflow:hidden}
+.aboutPlate svg{display:block;width:100%;height:auto;transform:scale(1.1)}
+.aboutPlate p{margin:0;background:var(--ink);color:var(--paper);padding:12px 16px;font-family:var(--font-cond);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.profileGrid{margin:0;border-top:3px solid var(--ink)}
+.profileRow{display:grid;grid-template-columns:.85fr 1.15fr;gap:18px;padding:18px 6px;border-bottom:2px solid rgba(11,46,42,.25);transition:background .25s,padding-left .25s}
+.profileRow:hover{background:rgba(216,255,62,.45);padding-left:16px}
+.profileRow dt{font-family:var(--font-cond);letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#5c7600;padding-top:3px}
+.profileRow dd{margin:0;font-size:18px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.skillMarquee{margin-top:64px;border-block:3px solid var(--ink);overflow:hidden;padding:16px 0}
+.skillTrack{display:flex;width:max-content;white-space:nowrap;font-family:var(--font-display);font-size:clamp(24px,3vw,40px);text-transform:uppercase;will-change:transform}
+.skillTrack>span{display:flex}
+.skillTrack span span{display:flex;align-items:center;gap:22px;padding-right:22px}
+.skillTrack i{color:#7a9a00;font-style:normal;font-size:.6em}
+.services{background:var(--teal);padding:clamp(72px,12vh,140px) clamp(20px,4vw,56px);overflow:clip}
+.svcList{margin-top:56px;border-top:2px solid rgba(216,255,62,.45)}
+.svcRow{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:clamp(20px,4vw,64px);padding:38px 10px;border-bottom:2px solid rgba(216,255,62,.45);align-items:start;isolation:isolate}
+.svcRow::before{content:"";position:absolute;inset:0;background:var(--lime);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.65,0,.35,1);z-index:-1}
+.svcRow:hover::before{transform:scaleY(1)}
+.svcRow:hover{color:var(--ink)}
+.svcNum{font-family:var(--font-display);font-size:clamp(34px,4vw,60px);color:transparent;-webkit-text-stroke:2px var(--lime);line-height:.9}
+.svcRow:hover .svcNum{-webkit-text-stroke-color:var(--ink)}
+.svcMain h3{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4.6vw,72px);line-height:.95;margin:0;text-transform:uppercase}
+.svcMain ul{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:17px}
+.svcMain li::before{content:"▸ ";color:var(--lime);font-weight:700}
+.svcRow:hover .svcMain li::before{color:var(--ink)}
+.svcMeta{display:flex;flex-direction:column;gap:18px;text-align:right;font-family:var(--font-cond);letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.svcMeta strong{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(26px,3vw,42px);letter-spacing:0;margin-top:4px;white-space:nowrap}
+.svcMeta a{color:inherit;text-decoration:none;border-bottom:3px solid var(--lime);padding:8px 2px;font-size:15px;font-weight:600}
+.svcRow:hover .svcMeta a{border-color:var(--ink)}
+.roleLine{display:flex;gap:16px;align-items:baseline;margin:24px 0 0;font-family:var(--font-cond);letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+.roleLine span{color:var(--lime)}
+.panelLight .roleLine span{color:#5c7600}
+.tagList{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0 0}
+.tagList li{border:2px solid currentColor;padding:8px 13px;font-family:var(--font-cond);letter-spacing:.1em;text-transform:uppercase;font-size:12px;font-weight:600;transition:background .25s,color .25s}
+.tagList li:hover{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.contact{background:var(--teal2);padding:clamp(72px,12vh,140px) clamp(20px,4vw,56px);overflow:clip}
+.contact .bigHead{font-size:clamp(42px,6.4vw,104px)}
+.contactGrid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:56px 0 44px;border-top:2px solid rgba(216,255,62,.45)}
+.contactGrid>div{padding:26px 10px;border-bottom:2px solid rgba(216,255,62,.45)}
+.contactGrid span{display:block;font-family:var(--font-cond);letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--lime);margin-bottom:10px}
+.contactGrid strong{font-size:clamp(18px,2vw,24px);line-height:1.4;overflow-wrap:anywhere}
+.contactGrid button{background:none;border:0;border-bottom:3px solid var(--lime);color:var(--paper);padding:6px 2px;font-size:clamp(18px,2vw,24px);font-weight:600;overflow-wrap:anywhere;text-align:left;min-height:48px}
+@media(max-width:1020px){.aboutGrid{grid-template-columns:1fr}.svcRow{grid-template-columns:auto 1fr}.svcMeta{grid-column:2;text-align:left;flex-direction:row;flex-wrap:wrap}.contactGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.heroMeta{grid-template-columns:1fr 1fr}.profileRow{grid-template-columns:1fr;gap:4px}.svcMain ul{grid-template-columns:1fr}.svcRow{grid-template-columns:1fr}.svcMeta{grid-column:1}.about .bigHeadDark,.contact .bigHead{font-size:clamp(36px,11vw,52px)}.aboutPlate{box-shadow:8px 8px 0 var(--ink);margin-right:8px}}
+@media(prefers-reduced-motion:reduce){.svcRow::before,.profileRow,.tagList li{transition:none}}

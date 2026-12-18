@@ -6,20 +6,28 @@ import {ScrollTrigger} from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 const EMAIL="contact.zulfi3402135@icloud.com";
-type Build={id:string;n:string;title:string;tag:string;kind:string;weeks:string;price:string;problem:string;decision:string;deliver:string[]};
+type Build={id:string;n:string;title:string;tag:string;kind:string;weeks:string;price:string;problem:string;decision:string;deliver:string[];role:string;tags:string[]};
 const BUILDS:Build[]=[
-{id:"reception",n:"01",title:"THE RECEPTIONIST",tag:"answers while you sleep",kind:"Automated agent",weeks:"1–2 wks",price:"from $250",problem:"Calls and messages arrive after hours. Nobody answers, so the booking goes to whoever replies first.",decision:"One agent across phone and chat, wired to a real calendar. It books, reschedules, and hands off the moment a human is needed.",deliver:["Booking + reschedule flow","Calendar sync","Human handoff rules","Call / chat log"]},
-{id:"portal",n:"02",title:"THE CLIENT PORTAL",tag:"one door for every client",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Clients chase invoices, files and updates across email threads. The work is done; the chasing eats the week.",decision:"A single signed-in portal: projects, invoices, files, approvals. Clients self-serve; you stop forwarding PDFs.",deliver:["Accounts + roles","Invoicing + payments","File vault","Approval trail"]},
-{id:"store",n:"03",title:"THE STOREFRONT",tag:"a shop that loads like a poster",kind:"Shopify store",weeks:"1–3 wks",price:"from $250",problem:"A default theme, slow pages, and a checkout that leaks buyers between cart and payment.",decision:"A stripped, fast storefront with one argument per product page and nothing between the buyer and checkout.",deliver:["Custom theme","Product pages that argue","Fast checkout path","Launch checklist"]},
-{id:"argument",n:"04",title:"ONE ARGUMENT",tag:"a site with a single spine",kind:"Website",weeks:"1–2 wks",price:"from $350",problem:"Feature lists nobody reads. Visitors leave unsure what the product does or why it matters.",decision:"The whole site built around one claim, proved section by section, ending in one action. No filler sections.",deliver:["Message + structure","Design + build","Motion system","Analytics wired"]},
-{id:"answers",n:"05",title:"CITED ANSWERS",tag:"support that shows its sources",kind:"Automated agent",weeks:"2–3 wks",price:"from $250",problem:"Support answers are slow, inconsistent, and sometimes invented. Trust dies on the first wrong reply.",decision:"An agent that answers only from your documents and cites the exact passage. No source, no answer — it escalates.",deliver:["Document ingestion","Cited replies","Escalation path","Accuracy checks"]},
-{id:"ops",n:"06",title:"THE OPS BOARD",tag:"the business on one screen",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Orders, tasks and approvals scattered across five tools. Nobody sees the whole operation at once.",decision:"One board pulling every queue into a single view, with approvals where the work actually happens.",deliver:["Live queues","Approval actions","Alerts that matter","Weekly digest"]},
+{id:"reception",n:"01",title:"THE RECEPTIONIST",tag:"answers while you sleep",kind:"Automated agent",weeks:"1–2 wks",price:"from $250",problem:"Calls and messages arrive after hours. Nobody answers, so the booking goes to whoever replies first.",decision:"One agent across phone and chat, wired to a real calendar. It books, reschedules, and hands off the moment a human is needed.",deliver:["Booking + reschedule flow","Calendar sync","Human handoff rules","Call / chat log"],role:"Design + build",tags:["Automated agents","Booking flows","Calendar sync","Handoff rules"]},
+{id:"portal",n:"02",title:"THE CLIENT PORTAL",tag:"one door for every client",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Clients chase invoices, files and updates across email threads. The work is done; the chasing eats the week.",decision:"A single signed-in portal: projects, invoices, files, approvals. Clients self-serve; you stop forwarding PDFs.",deliver:["Accounts + roles","Invoicing + payments","File vault","Approval trail"],role:"Design + build",tags:["SaaS","Dashboards","Payments","Accounts"]},
+{id:"store",n:"03",title:"THE STOREFRONT",tag:"a shop that loads like a poster",kind:"Shopify store",weeks:"1–3 wks",price:"from $250",problem:"A default theme, slow pages, and a checkout that leaks buyers between cart and payment.",decision:"A stripped, fast storefront with one argument per product page and nothing between the buyer and checkout.",deliver:["Custom theme","Product pages that argue","Fast checkout path","Launch checklist"],role:"Design + build",tags:["Shopify","Storefront","Checkout","Speed"]},
+{id:"argument",n:"04",title:"ONE ARGUMENT",tag:"a site with a single spine",kind:"Website",weeks:"1–2 wks",price:"from $350",problem:"Feature lists nobody reads. Visitors leave unsure what the product does or why it matters.",decision:"The whole site built around one claim, proved section by section, ending in one action. No filler sections.",deliver:["Message + structure","Design + build","Motion system","Analytics wired"],role:"Design + build",tags:["Websites","Landing pages","Motion","Analytics"]},
+{id:"answers",n:"05",title:"CITED ANSWERS",tag:"support that shows its sources",kind:"Automated agent",weeks:"2–3 wks",price:"from $250",problem:"Support answers are slow, inconsistent, and sometimes invented. Trust dies on the first wrong reply.",decision:"An agent that answers only from your documents and cites the exact passage. No source, no answer — it escalates.",deliver:["Document ingestion","Cited replies","Escalation path","Accuracy checks"],role:"Design + build",tags:["Automated agents","Support","Citations","Escalation"]},
+{id:"ops",n:"06",title:"THE OPS BOARD",tag:"the business on one screen",kind:"SaaS product",weeks:"3–5 wks",price:"from $750",problem:"Orders, tasks and approvals scattered across five tools. Nobody sees the whole operation at once.",decision:"One board pulling every queue into a single view, with approvals where the work actually happens.",deliver:["Live queues","Approval actions","Alerts that matter","Weekly digest"],role:"Design + build",tags:["SaaS","Operations","Approvals","Alerts"]},
 ];
 const RATES=[["Audit — credited toward your build","$50"],["Automated agent","from $250"],["Shopify store","from $250"],["Website","from $350"],["SaaS product","from $750"],["Retainer, after launch","$250 / mo"]];
 const TYPES=[{label:"Automated agent",base:250},{label:"Shopify store",base:250},{label:"Website",base:350},{label:"SaaS product",base:750}];
 const WEEKS=["Mon 5 Jan 2027","Mon 12 Jan 2027","Mon 19 Jan 2027","Mon 26 Jan 2027"];
 const FAQS=[["Why one slot at a time?","Because divided attention is how ship dates slip. Your build is the only build until it ships. That is the whole mechanism — scarcity is not a tactic here, it is the schedule."],["What does the $50 audit actually do?","You send what you have. You get a written plan: scope, price, ship date, and what I would cut. If you proceed, the $50 comes off the build. If not, the plan is yours to keep."],["Are these builds real client work?","No — they are concept builds with simulated data, labelled as such. They show how I think and build. I would rather show honest concepts than invent clients."],["What do you need from me to start?","One call, your existing materials, and decisions within a day when I ask. Slow feedback is the only thing that moves a ship date, and I will tell you the moment it does."],["What happens after launch?","A retainer at $250/mo covers fixes, small features and monitoring — or you take the keys and run it yourself. Everything is documented either way."]];
 
+const PROFILE=[["Headline","Product Engineer for SaaS Founders"],["Location","Faisalabad, Pakistan"],["Timezone","PKT — UTC+5, works worldwide"],["Languages","English · Urdu"],["Rate","Builds from $250 · Audit $50 credited"],["Availability","One slot — January 2027"],["Response","Within one working day"],["Working hours","Overlap agreed before we start"]];
+const SKILLS=["Next.js","TypeScript","React","Shopify","GSAP motion","Automated agents","SaaS dashboards","Websites","Checkout flows","Booking systems","Support agents","Analytics"];
+const SERVICES=[
+{title:"Automated agent",price:"from $250",duration:"1–3 weeks",includes:["One job, done end to end","Connected to your calendar or documents","Human handoff rules","Tested before launch"]},
+{title:"Shopify store",price:"from $250",duration:"1–3 weeks",includes:["Custom storefront","Product pages that argue","Fast checkout path","Launch checklist"]},
+{title:"Website",price:"from $350",duration:"1–2 weeks",includes:["Message + structure","Design + build","Motion system","Analytics wired"]},
+{title:"SaaS product",price:"from $750",duration:"3–5 weeks",includes:["Accounts + core workflow","Payments where needed","Dashboard that answers","Documentation + keys"]}];
+const EXTRA_FAQS=[["Which timezone do you work in?","Faisalabad, Pakistan — PKT, UTC+5. I work worldwide and we agree overlap hours for calls before the build starts, in writing."],["Which languages can we work in?","English or Urdu. Calls, updates and documentation in whichever is easier for you."],["How fast do you reply?","Within one working day. During your build, daily proof means you rarely need to ask."],["What is included in the price?","Exactly what is listed under each service — fixed scope, fixed price, ship date agreed after the $50 audit. Anything extra is quoted before it is done, never after."]];
 function Plate({id}:{id:string}){
  const ink="#0B2E2A",lime="#D8FF3E",paper="#F2F0E4";
  if(id==="reception")return(<svg viewBox="0 0 560 420" role="img" aria-label="Waveform becoming a calendar"><rect width="560" height="420" fill={ink}/>{[0,1,2,3,4,5,6,7,8,9,10,11].map(i=><rect key={i} x={40+i*26} y={210-Math.abs(Math.sin(i*1.4))*120} width="12" height={Math.abs(Math.sin(i*1.4))*240+10} fill={i===5?lime:paper}/>)}<rect x="380" y="70" width="140" height="280" fill="none" stroke={lime} strokeWidth="3"/>{[0,1,2,3].map(r=>[0,1,2].map(c=><rect key={r+"-"+c} x={396+c*40} y={100+r*58} width="28" height="42" fill={r===1&&c===1?lime:"none"} stroke={paper}/>))}<text x="40" y="392" fill={lime} fontFamily="Oswald" fontSize="17" letterSpacing="4">02:14 — BOOKED</text></svg>);
@@ -80,6 +88,11 @@ export default function AwardHome(){
    gsap.fromTo(".ticket",{y:70,rotate:1.6},{y:0,rotate:0,ease:"none",scrollTrigger:{trigger:".claimWrap",start:"top 85%",end:"top 35%",scrub:true}});
    gsap.fromTo(".footerName",{xPercent:4},{xPercent:-4,ease:"none",scrollTrigger:{trigger:".footer",start:"top bottom",end:"bottom bottom",scrub:true}});
    gsap.utils.toArray<HTMLElement>(".step").forEach((el,i)=>{gsap.fromTo(el.querySelector(".stepNum"),{x:i%2?36:-36,opacity:0},{x:0,opacity:1,duration:.9,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 85%"}})});
+   gsap.fromTo(".svcRow",{y:64,opacity:0},{y:0,opacity:1,duration:.95,stagger:.12,ease:"power3.out",scrollTrigger:{trigger:".services",start:"top 78%"}});
+   gsap.to(".skillTrack",{xPercent:0,repeat:-1,duration:26,ease:"none",startAt:{xPercent:-50}});
+   gsap.fromTo(".profileRow",{x:-44,opacity:0},{x:0,opacity:1,duration:.8,stagger:.07,ease:"power3.out",scrollTrigger:{trigger:".profileGrid",start:"top 82%"}});
+   gsap.fromTo(".aboutPlate",{clipPath:"inset(14% 10% 14% 10%)",rotate:-1.4},{clipPath:"inset(0% 0% 0% 0%)",rotate:0,duration:1.15,ease:"power4.out",scrollTrigger:{trigger:".about",start:"top 78%"}});
+   gsap.fromTo(".aboutBio .w",{opacity:.16},{opacity:1,stagger:.04,ease:"none",scrollTrigger:{trigger:".aboutBio",start:"top 80%",end:"bottom 55%",scrub:true}});
    gsap.to(".progressBar",{scaleX:1,ease:"none",scrollTrigger:{start:0,end:"max",scrub:.3}});
    gsap.utils.toArray<HTMLElement>(".count").forEach(el=>{const end=Number(el.dataset.end||0);const o={v:0};gsap.to(o,{v:end,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 88%"},onUpdate:()=>{el.textContent=String(Math.round(o.v)).padStart(2,"0")}})});
    gsap.utils.toArray<HTMLElement>(".magnetic").forEach(el=>{
@@ -98,7 +111,7 @@ export default function AwardHome(){
   {!gone&&(<div className={s.loader+" loader"} aria-hidden="true"><div className={s.loaderTop}><span>ZULFIQAR ALI</span><span>FAISALABAD — PKT {clock}</span></div><div className={s.loaderNum}>{load}<span>%</span></div><div className={s.loaderTrack}><div className={s.loaderBar+" loaderBar"} style={{transform:`scaleX(${load/100})`}}/></div><p className={s.loaderTag}>one slot, <em>one ship date</em></p></div>)}
   <header className={s.header}>
    <a href="#top" className={s.logo}>ZULFIQAR<span>ALI</span><i/></a>
-   <nav aria-label="Main"><a href="#work">Work</a><a href="#process">Process</a><a href="#rates">Rates</a><a href="#faq">Answers</a></nav>
+   <nav aria-label="Main"><a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#process">Process</a><a href="#rates">Rates</a><a href="#contact">Contact</a></nav>
    <div className={s.headMeta}><span>PKT {clock}</span><a className={s.headCta+" magnetic"} href="#claim">Claim the slot</a></div>
   </header>
 
@@ -108,16 +121,19 @@ export default function AwardHome(){
    <div className={s.heroLeft}>
     <p className={s.kicker+" heroFade"}><i/> ONE SLOT OPEN — JANUARY 2027</p>
     <h1 className={s.heroName+" heroName"}><span className={s.mask}><Chars text="ZULFIQAR"/></span><span className={s.mask}><Chars text="ALI"/><em className={s.heroSerif}>builds</em></span></h1>
+    <p className={s.heroRole+" heroFade"}>Product Engineer for SaaS Founders</p>
     <p className={s.heroSub+" heroFade"}>SaaS products, automated agents, websites and Shopify stores for founders who need customers, not prototypes. <strong>One build at a time. Shipped on the date agreed.</strong></p>
     <div className={s.heroActions+" heroFade"}>
      <a href="#claim" className={s.btnLime+" magnetic"}>Claim the January slot</a>
      <a href="#work" className={s.btnGhost}>See the six builds ↓</a>
     </div>
     <dl className={s.heroMeta+" heroFade"}>
-     <div><dt>Audit</dt><dd>$50 — credited</dd></div>
-     <div><dt>Builds from</dt><dd>$250</dd></div>
-     <div><dt>Based</dt><dd>Faisalabad, PK</dd></div>
-     <div><dt>Working</dt><dd>Worldwide, remote</dd></div>
+     <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
+     <div><dt>Timezone</dt><dd>PKT UTC+5 — {clock}</dd></div>
+     <div><dt>Languages</dt><dd>English · Urdu</dd></div>
+     <div><dt>Rate</dt><dd>From $250 · Audit $50</dd></div>
+     <div><dt>Availability</dt><dd>One slot, Jan 2027</dd></div>
+     <div><dt>Response</dt><dd>Within one working day</dd></div>
     </dl>
    </div>
    <div className={s.heroRight}>
@@ -145,6 +161,34 @@ export default function AwardHome(){
    </div>
   </section>
 
+  <section id="about" className={s.about+" about"}>
+   <p className={s.secLabel}>ABOUT — THE DETAILS</p>
+   <div className={s.aboutGrid}>
+    <div>
+     <h2 className={s.bigHeadDark+" lineReveal"}><span className={s.mask}><Chars text="ONE BUILDER."/></span><span className={s.mask}><Chars text="NO HANDOFFS."/></span></h2>
+     <p className={s.aboutBio+" aboutBio"}>{"I am Zulfiqar Ali, a product engineer in Faisalabad building SaaS products, automated agents, websites and Shopify stores for founders worldwide. You deal with me directly — scope, design, build and launch — one build at a time, shipped on the date agreed.".split(" ").map((w,i)=><span key={i} className="w">{w} </span>)}</p>
+     <div className={s.aboutPlate+" aboutPlate"}><div className={s.plateInner+" plateInner"}><Plate id="argument"/></div><p>Concept plate — simulated data, labelled honestly.</p></div>
+    </div>
+    <dl className={s.profileGrid+" profileGrid"}>
+     {PROFILE.map(r=><div key={r[0]} className={s.profileRow+" profileRow"}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>)}
+    </dl>
+   </div>
+   <div className={s.skillMarquee} aria-label="Skills and tools"><div className={s.skillTrack+" skillTrack"}>{[0,1].map(k=><span key={k}>{SKILLS.map(sk=><span key={sk}>{sk}<i>✦</i></span>)}</span>)}</div></div>
+  </section>
+
+  <section id="services" className={s.services+" services"}>
+   <p className={s.secLabelLight}>SERVICES — WHAT IS INCLUDED</p>
+   <h2 className={s.bigHead+" lineReveal"}><span className={s.mask}><Chars text="FOUR SERVICES."/></span><span className={s.mask}><Chars text="FIXED SCOPE."/></span></h2>
+   <div className={s.svcList}>
+   {SERVICES.map((sv,i)=>(
+    <article key={sv.title} className={s.svcRow+" svcRow"}>
+     <span className={s.svcNum}>0{i+1}</span>
+     <div className={s.svcMain}><h3>{sv.title}</h3><ul>{sv.includes.map(x=><li key={x}>{x}</li>)}</ul></div>
+     <div className={s.svcMeta}><span>Duration<strong>{sv.duration}</strong></span><span>Rate<strong>{sv.price}</strong></span><a href="#claim">Claim →</a></div>
+    </article>))}
+   </div>
+  </section>
+
   <section id="work" className={s.work}>
    <div className={s.workHead}>
     <p className={s.secLabelLight}>THE WORK — 02</p>
@@ -158,6 +202,8 @@ export default function AwardHome(){
       <p className={s.panelMeta+" panelMeta"}><span>{b.n} / 06</span><span>{b.kind}</span><span>{b.weeks}</span><span>{b.price}</span></p>
       <h3>{b.title}</h3><p className={s.panelTag+" panelTag"}><em>{b.tag}</em></p>
       <p className={s.panelProblem+" panelProblem"}>{b.problem}</p>
+      <p className={s.roleLine}><span>Role</span><strong>{b.role}</strong></p>
+      <ul className={s.tagList}>{b.tags.map(tag=><li key={tag}>{tag}</li>)}</ul>
       <button className={s.openBtn+" openBtn"} aria-expanded={open===b.id} onClick={()=>setOpen(open===b.id?null:b.id)}>{open===b.id?"Close the build −":"Open the build +"}</button>
       {open===b.id&&(<div className={s.panelDetail}>
        <p><strong>The decision.</strong> {b.decision}</p>
@@ -209,12 +255,23 @@ export default function AwardHome(){
    <p className={s.secLabelLight}>PLAIN ANSWERS — 05</p>
    <div className={s.faqGrid}>
     <h2 className={s.bigHead+" lineReveal"}><span className={s.mask}><Chars text="ASKED"/></span><span className={s.mask}><Chars text="STRAIGHT."/></span></h2>
-    <div>{FAQS.map((f,i)=>(
+    <div>{[...FAQS,...EXTRA_FAQS].map((f,i)=>(
      <div key={f[0]} className={s.faqItem}>
       <button aria-expanded={faq===i} onClick={()=>setFaq(faq===i?null:i)}><span>{f[0]}</span><i>{faq===i?"−":"+"}</i></button>
       {faq===i&&<p>{f[1]}</p>}
      </div>))}</div>
    </div>
+  </section>
+  <section id="contact" className={s.contact}>
+   <p className={s.secLabelLight}>CONTACT — START HERE</p>
+   <h2 className={s.bigHead+" lineReveal"}><span className={s.mask}><Chars text="TELL ME WHAT"/></span><span className={s.mask}><Chars text="YOU ARE BUILDING."/></span></h2>
+   <div className={s.contactGrid}>
+    <div><span>Email</span><button onClick={copy}>{copied?"Copied ✓":EMAIL}</button></div>
+    <div><span>Location / timezone</span><strong>Faisalabad, Pakistan — PKT UTC+5 · {clock}</strong></div>
+    <div><span>Languages</span><strong>English · Urdu</strong></div>
+    <div><span>Availability / response</span><strong>One slot, January 2027 · replies within one working day</strong></div>
+   </div>
+   <a href="#claim" className={s.btnLime+" magnetic"}>Claim the January slot →</a>
   </section>
   </main>
 
