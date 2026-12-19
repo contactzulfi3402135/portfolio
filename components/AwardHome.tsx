@@ -24,6 +24,25 @@ const faqs = [
   { q:"What do you need from me?", a:"One person who can make decisions, your content or a rough version of it, and access to the accounts the build touches. Everything else is handled here." },
   { q:"What happens after launch?", a:"A retainer at $250 a month covers fixes, small changes and a monthly check. Larger work is scoped and priced the same way as the first build." },
 ];
+const packages = [
+  { name:"Audit first", price:"$50", note:"credited to your build", time:"2 days", items:["Written scope and fixed price","Ship date in writing","What to cut, what to keep"] },
+  { name:"Launch build", price:"From $250", note:"agent or Shopify store", time:"1–3 weeks", items:["Design and build by one person","Working link from week one","Launch checks on phone and desktop"] },
+  { name:"Product build", price:"From $750", note:"SaaS product", time:"3–5 weeks", items:["Accounts, dashboard and billing","Admin view included","Handover note at launch"] },
+  { name:"Care retainer", price:"$250/mo", note:"after launch", time:"Monthly", items:["Fixes and small changes","Monthly check of forms and pages","Replies within minutes to one hour"] },
+];
+const proof = [
+  ["Fixed scope first","Price and ship date in writing before work starts. No open-ended billing."],
+  ["Working link early","You see the real build in week one, not screenshots at the end."],
+  ["Honest labels","Concept builds are stamped simulated data. No invented clients, reviews or earnings."],
+  ["One person","Design, build and launch by Zulfiqar. No handoffs, no account manager."],
+];
+const terms = [
+  ["Payment","Audit paid first and credited. Build price fixed in writing; payment schedule agreed before start. No payment is taken on this page."],
+  ["Revisions","Two revision rounds inside the agreed scope. New scope is priced in writing before it is built."],
+  ["Timeline","Ship date agreed at scope. If your content or access is late, the date moves by the same number of days."],
+  ["Ownership","On final payment, the site, store or product and its content are yours. Third-party tools stay under their own licences."],
+  ["Support","Launch fixes for defects are included for 14 days. Ongoing changes sit under the $250/mo retainer or a new fixed scope."],
+];
 const manifesto = "Most websites are decorated. The ones that earn are built like products: one clear offer, proof next to every promise, a price stated before the call, and a date that is kept.";
 
 export default function AwardHome(){
@@ -36,6 +55,8 @@ export default function AwardHome(){
   const [copied,setCopied]=useState(false);
   const [clock,setClock]=useState("");
   const [word,setWord]=useState(0);
+  const [form,setForm]=useState({name:"",email:"",type:"Website",budget:"$350–$750",message:""});
+  const [sent,setSent]=useState(false);
   useEffect(()=>{
     const tick=()=>setClock(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit"}));
     tick(); const id=setInterval(tick,1000); const wid=setInterval(()=>setWord(w=>(w+1)%4),2400); return ()=>{clearInterval(id);clearInterval(wid);};
@@ -107,7 +128,7 @@ export default function AwardHome(){
     <header className={styles.header}>
       <a href="#top" className={styles.brand}>Zulfiqar Ali</a>
       <nav className={styles.nav} aria-label="Main">
-        <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a><a href="#questions">Questions</a>
+        <a href="#work">Work</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#rates">Rates</a><a href="#contact">Contact</a><a href="#about">About</a><a href="#questions">Questions</a>
       </nav>
       <p className={styles.avail}><span className={styles.availDot}/>Available now</p><div className={styles.headActions}>
         <a className={styles.btnGhost} href={mail("Message for Zulfiqar Ali")}>Message</a>
@@ -131,6 +152,7 @@ export default function AwardHome(){
           <a className={styles.btnGhostBig} href="#work">See the builds</a>
         </div>
       </div>
+      <p data-hero-meta className={styles.clarity}>Websites from $350 · SaaS from $750 · Agents and Shopify from $250 · Audit $50, credited</p>
       <p className={styles.scrollCue} aria-hidden="true">Scroll</p><dl className={styles.strip}>
         <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
         <div><dt>Languages</dt><dd>English and Urdu</dd></div>
@@ -206,6 +228,23 @@ export default function AwardHome(){
       </ol>
     </section>
 
+    
+    <section id="proof" className={styles.section}>
+      <h2 data-heading data-reveal>Proof, without inventing any</h2>
+      <p data-reveal className={styles.aboutLede}>No client logos, reviews or earnings are stated here. What you can check before paying: a fixed scope, a working link in week one, and concept builds labelled simulated data.</p>
+      <div className={styles.proofGrid}>{proof.map(([t,d])=>(<article key={t} data-reveal className={styles.proofCard}><h3>{t}</h3><p>{d}</p></article>))}</div>
+    </section>
+
+    <section id="packages" className={styles.section}>
+      <h2 data-heading data-reveal>Packages</h2>
+      <div className={styles.packGrid}>{packages.map(pk=>(
+        <article key={pk.name} data-reveal className={styles.pack}>
+          <h3>{pk.name}</h3><p className={styles.packPrice}>{pk.price}</p><p className={styles.packNote}>{pk.note} — {pk.time}</p>
+          <ul>{pk.items.map(i=><li key={i}>{i}</li>)}</ul>
+          <a className={styles.packBtn} href={mail(`Start a project: ${pk.name}`,"What I want built:\n\nTimeline:")}>Start a project</a>
+        </article>))}</div>
+    </section>
+
     <section id="rates" className={styles.dark}>
       <div className={styles.darkInner}>
         <div data-reveal>
@@ -260,6 +299,27 @@ export default function AwardHome(){
       ))}
     </section>
 
+    
+    <section id="terms" className={styles.section}>
+      <h2 data-heading data-reveal>Terms, in plain words</h2>
+      <dl className={styles.terms}>{terms.map(([t,d])=>(<div key={t} data-reveal><dt>{t}</dt><dd>{d}</dd></div>))}</dl>
+    </section>
+
+    <section id="contact" className={styles.dark}><div className={styles.darkInner}>
+      <div data-reveal><h2 data-heading>Start a project</h2>
+      <p className={styles.contactLede}>Tell me what you want built. Replies within minutes to one hour, in English or Urdu, in any time zone. Faisalabad, Pakistan — {clock} PKT now.</p>
+      <p className={styles.contactLede}>Prefer email? <button className={styles.copyInline} onClick={copy}>{copied?"Copied":EMAIL}</button></p></div>
+      <form data-reveal className={styles.form} onSubmit={e=>{e.preventDefault();setSent(true);window.location.href=mail(`Start a project: ${form.type}`,`Name: ${form.name}\nEmail: ${form.email}\nBuild type: ${form.type}\nBudget: ${form.budget}\n\nWhat I want built:\n${form.message}`);}}>
+        <label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} autoComplete="name"/></label>
+        <label>Your email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} autoComplete="email"/></label>
+        <label>Build type<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option>Website</option><option>SaaS product</option><option>Automated agent</option><option>Shopify store</option><option>Not sure yet</option></select></label>
+        <label>Budget<select value={form.budget} onChange={e=>setForm({...form,budget:e.target.value})}><option>$250–$350</option><option>$350–$750</option><option>$750–$1,500</option><option>Over $1,500</option></select></label>
+        <label className={styles.formWide}>What do you want built?<textarea required rows={5} value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="One or two sentences is enough to start."/></label>
+        <button className={styles.btnLight} type="submit">Send by email</button>
+        <p className={styles.fine} aria-live="polite">{sent?"Your email app should open with the message ready to send.":"Opens your email app with everything filled in. No payment on this page."}</p>
+      </form>
+    </div></section>
+
     <footer data-footer className={styles.footer}>
       <p className={styles.footLede} data-reveal>Tell me what you want built.</p>
       <div className={styles.footActions} data-reveal>
@@ -268,7 +328,7 @@ export default function AwardHome(){
         <button className={styles.btnOutlineLight} onClick={copy}>{copied?"Copied":EMAIL}</button>
       </div>
       <div className={styles.footNameWrap}><p data-footname className={styles.footName}>ZULFIQAR ALI</p></div>
-      <p className={styles.colophon}>Version 36 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
+      <p className={styles.colophon}>Version 37 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
     </footer>
   </div>);
 }

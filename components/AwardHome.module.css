@@ -192,3 +192,27 @@
 @media(max-width:1180px){.avail{display:none}}
 @media(max-width:620px){.hero{min-height:0}.scrollCue{display:none}}
 @media(prefers-reduced-motion:reduce){.availDot,.scrollCue{animation:none}.cursor{display:none}}
+
+/* Version 37: fault fixes — proof, packages, terms, contact form */
+.clarity{font-family:var(--mono,monospace);font-size:13px;letter-spacing:.02em;opacity:.75;margin:18px 0 0;max-width:100%}
+.proofGrid,.packGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.proofCard,.pack{border:1px solid rgba(17,17,17,.18);padding:22px;min-width:0;background:#fff}
+.proofCard h3,.pack h3{margin:0 0 10px;font-size:20px}
+.proofCard p{margin:0;line-height:1.55}
+.packPrice{font-size:34px;font-weight:800;margin:6px 0 2px;color:#2438ff}
+.packNote{margin:0 0 14px;opacity:.7}
+.pack ul{margin:0 0 20px;padding-left:18px;line-height:1.7}
+.packBtn{display:inline-flex;min-height:44px;align-items:center;padding:10px 18px;background:#111;color:#fff;text-decoration:none;font-weight:700}
+.packBtn:hover{background:#2438ff}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:24px}
+.terms div{border-top:1px solid rgba(17,17,17,.18);padding:18px 0;min-width:0}
+.terms dt{font-weight:800;margin-bottom:6px}.terms dd{margin:0;line-height:1.6}
+.contactLede{line-height:1.65;max-width:46ch}
+.copyInline{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0;min-height:44px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.form label{display:grid;gap:8px;font-weight:700;min-width:0}
+.form input,.form select,.form textarea{width:100%;box-sizing:border-box;min-height:48px;padding:12px;border:1px solid rgba(255,255,255,.35);background:#fff;color:#111;font:inherit;border-radius:0}
+.formWide{grid-column:1/-1}
+.form button{justify-self:start}
+@media(max-width:900px){.proofGrid,.packGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.proofGrid,.packGrid,.terms,.form{grid-template-columns:minmax(0,1fr)}.form button{width:100%;justify-content:center}}
