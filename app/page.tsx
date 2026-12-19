@@ -1,2 +1,5 @@
-import AwardHome from "@/components/AwardHome";
-export default function Page(){ return <AwardHome/> }
+import Workbench from "../components/Workbench";
+
+export default function Page() {
+  return <Workbench />;
+}

@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
-import { Black_Han_Sans, Albert_Sans, Sometype_Mono } from "next/font/google";
 import "./globals.css";
-const display = Black_Han_Sans({ subsets: ["latin"], weight: ["400"], variable: "--font-display" });
-const body = Albert_Sans({ subsets: ["latin"], weight: ["400","500","600","700","800"], variable: "--font-body" });
-const mono = Sometype_Mono({ subsets: ["latin"], weight: ["400","500","600","700"], variable: "--font-mono" });
+
 export const metadata: Metadata = {
-  title: "Zulfiqar Ali — Full-stack product builder · Version 44",
-  description: "Full-stack product builder for websites, SaaS products, automated agents and Shopify stores. Faisalabad, Pakistan. Projects from $250.",
+  metadataBase: new URL("https://zulfiqar-ali-portfolio-theta.vercel.app"),
+  title: "Zulfiqar Ali — Software Developer",
+  description:
+    "Zulfiqar Ali builds custom websites, SaaS products, Shopify stores and automated agents from Faisalabad, Pakistan. Open the workbench and try the work yourself.",
+  openGraph: {
+    title: "Zulfiqar Ali — Software Developer",
+    description: "Websites, SaaS products, Shopify stores and automated agents. Try the working demos.",
+    images: ["/og.svg"],
+  },
   icons: { icon: "/favicon.svg" },
-  openGraph: { title: "Zulfiqar Ali — This page rebuilds itself around you", description: "Websites, SaaS products, automated agents and Shopify stores. Try the working demos.", images: ["/og.svg"] },
 };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}><body>{children}</body></html>;
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }
