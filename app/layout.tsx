@@ -5,10 +5,10 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://zulfiqar-ali-portfolio-theta.vercel.app"),
   title: "Zulfiqar Ali — Software Developer",
   description:
-    "Zulfiqar Ali builds custom websites, SaaS products, Shopify stores and automated agents from Faisalabad, Pakistan. Open the workbench and try the work yourself.",
+    "Zulfiqar Ali builds custom websites, SaaS products, Shopify stores and automated agents from Faisalabad, Pakistan. I build your product, then I try to break it.",
   openGraph: {
     title: "Zulfiqar Ali — Software Developer",
-    description: "Websites, SaaS products, Shopify stores and automated agents. Try the working demos.",
+    description: "Websites, SaaS products, Shopify stores and automated agents. Built, then attacked.",
     images: ["/og.svg"],
   },
   icons: { icon: "/favicon.svg" },

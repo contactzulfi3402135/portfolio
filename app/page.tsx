@@ -1,5 +1,5 @@
-import Workbench from "../components/Workbench";
+import Attacked from "../components/Attacked";
 
 export default function Page() {
-  return <Workbench />;
+  return <Attacked />;
 }
