@@ -18,7 +18,7 @@ export default function IdeaPage({ slug }: { slug: string }) {
     const tick = () => setClock(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi" }).format(new Date()));
     tick(); const id = setInterval(tick, 30000); return () => clearInterval(id);
   }, []);
-  const back = <a className="backLink" href="/">← all 10 ideas</a>;
+  const back = <a className="backLink" href="/">← all 20 ideas</a>;
 
   if (slug === "break-in") {
     const layers = [
@@ -206,6 +206,221 @@ export default function IdeaPage({ slug }: { slug: string }) {
         </div>
         <footer><span>OUTPUT: websites $350+ · SaaS $750+ · stores/agents $250+</span><a href={mail}>PLACE ORDER →</a></footer>
         <div className="fc-stripes" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (slug === "the-receipt") {
+    const items: [string, string][] = [["AUDIT (credited)", "$50.00"], ["WEBSITE", "$350.00+"], ["SAAS PRODUCT", "$750.00+"], ["SHOPIFY STORE", "$250.00+"], ["AUTOMATED AGENT", "$250.00+"], ["ATTACK TESTING", "INCLUDED"], ["HANDOFF + KEYS", "INCLUDED"], ["HIDDEN CHARGES", "$0.00"]];
+    return (
+      <div className="t-receipt">
+        <div className="rc-paper">
+          <p className="rc-center rc-big">ZULFIQAR ALI</p>
+          <p className="rc-center">SOFTWARE DEVELOPER + ETHICAL HACKER<br />FAISALABAD, PAKISTAN · {clock} PKT</p>
+          <p className="rc-line">--------------------------------</p>
+          {items.map(([t, p]) => <p key={t} className="rc-row"><span>{t}</span><b>{p}</b></p>)}
+          <p className="rc-line">--------------------------------</p>
+          <p className="rc-row rc-total"><span>YOUR TOTAL</span><b>FIXED IN WRITING</b></p>
+          <p className="rc-center">REPLIES: MINUTES TO 1 HOUR<br />ENGLISH / URDU · UTC+5</p>
+          <div className="rc-barcode" aria-hidden="true" />
+          <p className="rc-center">*** THANK YOU ***<br /><a href={mail}>PAY WITH ONE MESSAGE →</a><br />{back}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "the-weather") {
+    const days = [["MON", "☀️", "Brief", "Clear skies. We agree scope, price, date."], ["TUE", "🌤️", "Design", "Light cloud. One clear promise takes shape."], ["WED", "⛈️", "Build", "Storm of code. I write, you watch previews."], ["THU", "🌩️", "Attack", "Thunder. I try to break it like a stranger."], ["FRI", "🌈", "Ship", "Rainbow. Live on your domain, keys yours."]];
+    return (
+      <div className="t-weather">
+        <header><span>📍 Faisalabad · {clock} PKT</span>{back}</header>
+        <p className="we-temp">24°</p>
+        <h1>Forecast: built,<br />tested, shipped.</h1>
+        <p className="we-sub">Zulfiqar Ali · websites $350+ · SaaS $750+ · stores &amp; agents $250+</p>
+        <div className="we-days">
+          {days.map(([d, icon, t], i) => (
+            <button key={d} className={sel === i ? "we-day on" : "we-day"} onClick={() => setSel(i)}>
+              <span>{d}</span><i>{icon}</i><b>{t}</b>
+            </button>
+          ))}
+        </div>
+        <p className="we-detail">{days[sel][3]}</p>
+        <a className="we-cta" href={mail}>Start the week →</a>
+      </div>
+    );
+  }
+
+  if (slug === "the-menu") {
+    const courses: [string, string, string][] = [
+      ["To Begin", "The Audit", "Scope, price and date in writing. Credited to your build. — $50"],
+      ["First Course", "The Website", "Found, trusted, contacted. Served in 1–3 weeks. — $350+"],
+      ["Main Course", "The SaaS Product", "Accounts, core flow, billing. The full plate. — $750+"],
+      ["From the Grill", "The Shopify Store", "Set up to sell, checkout tasted end to end. — $250+"],
+      ["Dessert", "The Automated Agent", "Answers and bookings while you sleep. — $250+"],
+    ];
+    return (
+      <div className="t-menu">
+        <div className="mn-card">
+          <p className="mn-est">✦ EST. FAISALABAD ✦ {back}</p>
+          <h1>Zulfiqar's</h1>
+          <p className="mn-sub">— tonight's menu —</p>
+          {courses.map(([c, t, d]) => (
+            <div key={t} className="mn-course"><span>{c}</span><h3>{t}</h3><p>{d}</p></div>
+          ))}
+          <p className="mn-foot">Chef: one person, design to attack-testing.<br /><a href={mail}>Book a table →</a></p>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "the-ticket") {
+    return (
+      <div className="t-ticket">
+        <header><span>ZA AIRLINES · BOARDING SOON</span>{back}</header>
+        <div className="tk-pass">
+          <div className="tk-main">
+            <p className="tk-route">YOUR IDEA <span>✈</span> LIVE PRODUCT</p>
+            <div className="tk-fields">
+              <div><small>PASSENGER</small><b>YOUR BUSINESS</b></div>
+              <div><small>PILOT</small><b>ZULFIQAR ALI</b></div>
+              <div><small>FROM</small><b>FAISALABAD, PK</b></div>
+              <div><small>TIME</small><b>{clock} PKT</b></div>
+              <div><small>CLASS</small><b>ONE PERSON, START TO FINISH</b></div>
+              <div><small>FARE</small><b>WEB $350+ · SAAS $750+</b></div>
+            </div>
+            <p className="tk-note">Baggage included: design, code, attack-testing, keys. No hidden fees.</p>
+          </div>
+          <div className="tk-stub">
+            <p>SEAT</p><b>1A</b>
+            <p>GATE</p><b>OPEN</b>
+            <div className="tk-qr" aria-hidden="true" />
+            <a href={mail}>BOARD →</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "the-museum") {
+    const exhibits: [string, string, string][] = [
+      ["No. 1", "The Website", "Found, trusted, contacted. $350+"],
+      ["No. 2", "The SaaS Product", "Accounts, flow, billing. $750+"],
+      ["No. 3", "The Store", "Shopify, checkout checked. $250+"],
+      ["No. 4", "The Agent", "Answers while you sleep. $250+"],
+    ];
+    return (
+      <div className="t-museum">
+        <header><span>THE ZULFIQAR COLLECTION</span>{back}</header>
+        <h1>Four exhibits.<br />One maker.</h1>
+        <div className="mu-wall">
+          {exhibits.map(([n, t, d], i) => (
+            <button key={n} className={sel === i ? "mu-frame on" : "mu-frame"} onClick={() => setSel(i)}>
+              <span className="mu-art" aria-hidden="true">{["◐", "▦", "⬢", "◎"][i]}</span>
+              <b>{t}</b><small>{n} · Zulfiqar Ali</small>
+            </button>
+          ))}
+        </div>
+        <p className="mu-plaque">{exhibits[sel][1]} — {exhibits[sel][2]}. Medium: Next.js, React, TypeScript. Attack-tested before hanging.</p>
+        <a className="mu-cta" href={mail}>Commission the next exhibit →</a>
+      </div>
+    );
+  }
+
+  if (slug === "the-garden") {
+    const stages = [["🌰", "A sentence", "“I need a store that sells while I sleep.”"], ["🌱", "Design sprouts", "One clear promise, proof beside it."], ["🌿", "Code grows", "Written by the same hands that planted it."], ["🛡️", "Tested against storms", "I attack it before the weather does."], ["🌳", "Shipped & yours", "Live, with every key handed over."]];
+    return (
+      <div className="t-garden">
+        <header><span>🌿 zulfiqar's garden · faisalabad</span>{back}</header>
+        <h1>Plant a sentence.<br />Watch it grow.</h1>
+        <p className="gd-plant" aria-hidden="true">{stages[sel][0]}</p>
+        <input type="range" min={0} max={4} value={sel} onChange={(e) => setSel(+e.target.value)} aria-label="Grow the product" />
+        <p className="gd-stage"><b>{stages[sel][1]}</b> — {stages[sel][2]}</p>
+        <p className="gd-prices">Websites $350+ · SaaS $750+ · Stores &amp; agents $250+</p>
+        <a className="gd-cta" href={mail}>Plant yours 🌱</a>
+      </div>
+    );
+  }
+
+  if (slug === "the-newspaper") {
+    return (
+      <div className="t-news">
+        <p className="nw-meta"><span>FAISALABAD · {clock} PKT</span><span>PRICE: ONE MESSAGE</span>{back}</p>
+        <h1 className="nw-masthead">The Daily Build</h1>
+        <h2 className="nw-headline">LOCAL DEVELOPER BUILDS PRODUCT, THEN TRIES TO BREAK IT</h2>
+        <p className="nw-byline">By our correspondent · Zulfiqar Ali, software developer and ethical hacker</p>
+        <div className="nw-cols">
+          <p><b>FAISALABAD —</b> In an unusual practice, one developer now attacks every website, SaaS product, Shopify store and automated agent he builds, before it ships. “If I can break it, a stranger can too,” he said. “Better me first.”</p>
+          <p>Prices were described as fixed and written: websites from $350, SaaS products from $750, stores and agents from $250. A $50 audit, credited to the build, opens every engagement. No hidden charges were found by this newspaper.</p>
+          <p>Clients receive every key at handover — domain, accounts, code. Replies arrive within minutes to one hour, in English or Urdu. <a href={mail}>Write to the editor →</a></p>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "the-auction") {
+    const lots: [string, string, number][] = [["LOT 1 · WEBSITE", "Found, trusted, contacted.", 350], ["LOT 2 · SAAS", "Accounts, flow, billing.", 750], ["LOT 3 · STORE", "Shopify, checkout checked.", 250], ["LOT 4 · AGENT", "Answers while you sleep.", 250]];
+    return (
+      <div className="t-auction">
+        <header><span>🔨 ZA AUCTION HOUSE</span>{back}</header>
+        <h1>Going once.<br />Going twice.</h1>
+        <p className="au-sub">One builder. Four lots. Prices fixed — no bidding war, the paddle is just for show.</p>
+        <div className="au-lots">
+          {lots.map(([t, d, price], i) => (
+            <button key={t} className={sel === i ? "au-lot on" : "au-lot"} onClick={() => setSel(i)}>
+              <span>{t}</span><b>${price}+</b><small>{d}</small>
+            </button>
+          ))}
+        </div>
+        <p className="au-call">{lots[sel][0]} — sold to the first message. Audit $50, credited.</p>
+        <a className="au-cta" href={mail}>Raise your paddle 🔨</a>
+      </div>
+    );
+  }
+
+  if (slug === "the-postcard") {
+    return (
+      <div className="t-postcard">
+        <div className="pc-card">
+          <div className="pc-left">
+            <p className="pc-greet">Greetings from<br />Faisalabad!</p>
+            <p>Wish you were here — actually, your product could be. I build websites, SaaS, stores and agents, then attack-test them before shipping. One person, start to finish.</p>
+            <p className="pc-sign">— Zulfiqar Ali</p>
+          </div>
+          <div className="pc-right">
+            <div className="pc-stamp"><span>🕰</span><small>PK · $350+</small></div>
+            <p className="pc-addr">TO: YOUR BUSINESS<br />ANYWHERE ON EARTH<br />VIA: ONE MESSAGE</p>
+            <p className="pc-postmark">FAISALABAD {clock} PKT</p>
+            <a className="pc-cta" href={mail}>Send one back →</a>
+            <p>{back}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "the-chessboard") {
+    const moves: [string, string][] = [["1. e4", "Scope — we agree the opening: price, date, done."], ["2. Nf3", "Design — pieces placed with intent."], ["3. Bb5", "Build — code, written by one hand."], ["4. O-O", "Attack — I play the opponent and test every line."], ["5. Qh5#", "Ship — checkmate. Live, keys yours."]];
+    return (
+      <div className="t-chess">
+        <div className="cs-side">
+          <p className="cs-tag">♞ ZULFIQAR ALI · WHITE TO MOVE {back}</p>
+          <h1>Every move<br />planned.</h1>
+          <div className="cs-moves">
+            {moves.map(([m, d], i) => (
+              <button key={m} className={sel === i ? "on" : ""} onClick={() => setSel(i)}>{m}</button>
+            ))}
+          </div>
+          <p className="cs-detail">{moves[sel][1]}</p>
+          <p className="cs-prices">Websites $350+ · SaaS $750+ · Stores &amp; agents $250+</p>
+          <a className="cs-cta" href={mail}>Make your move ♞</a>
+        </div>
+        <div className="cs-board" aria-hidden="true">
+          {Array.from({ length: 64 }).map((_, i) => (
+            <span key={i} className={(Math.floor(i / 8) + i) % 2 ? "dark" : ""}>
+              {i === 60 ? "♔" : i === 4 ? "♚" : i === 27 + sel ? "♞" : ""}
+            </span>
+          ))}
+        </div>
       </div>
     );
   }
