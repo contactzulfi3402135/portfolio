@@ -9,14 +9,25 @@ const EMAIL = "contact.zulfi3402135@icloud.com";
 const mail = (subject: string, body = "") =>
   `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-type Build = { name:string; kind:string; side:string; problem:string; call:string; role:string; tags:string[]; weeks:string; price:string };
+const PREVIEWS = [
+  { id:"website", tab:"Website", url:"your-business.com", price:"from $350", time:"2-3 weeks",
+    head:"A website that says one thing clearly", sub:"Product shown working, pricing stated plainly, one action repeated on every screen.", cta:"Start a project" },
+  { id:"saas", tab:"SaaS product", url:"app.your-product.com", price:"from $750", time:"3-5 weeks",
+    head:"Accounts, billing, dashboard", sub:"One product a paying customer can sign up for and use on day one.", cta:"See plans" },
+  { id:"agent", tab:"Automated agent", url:"book.your-clinic.com", price:"from $250", time:"2-4 weeks",
+    head:"Bookings checked against the real calendar", sub:"Only open times offered, confirmations written back, staff handoff when unsure.", cta:"Book a time" },
+  { id:"shopify", tab:"Shopify store", url:"shop.your-brand.com", price:"from $250", time:"2-3 weeks",
+    head:"A store built around the product", sub:"Clear variants, fast pages, and a short path to payment on a phone.", cta:"Add to cart" },
+] as const;
+
+type Build = { name:string; kind:string; problem:string; call:string; role:string; tags:string[]; weeks:string; price:string };
 const BUILDS: Build[] = [
-  { name:"Booking Agent", kind:"Automated agent", side:"A1", problem:"A clinic takes bookings by phone all day and still double-books the same chair.", call:"One agent that checks the real calendar first, offers only open times, and writes the booking back with a confirmation.", role:"Design and build", tags:["Calendar","Confirmations","Handoff to staff"], weeks:"2-3 weeks", price:"from $250" },
-  { name:"SaaS Client Portal", kind:"SaaS product", side:"A2", problem:"Clients chase invoices and files over email because there is no single place to look.", call:"Accounts, plans, billing and files in one portal, with the admin view the owner actually needs.", role:"Design and build", tags:["Accounts","Billing","Dashboard"], weeks:"3-5 weeks", price:"from $750" },
-  { name:"Shopify Storefront", kind:"Shopify store", side:"A3", problem:"A good product buried in a slow theme, with a checkout nobody finishes on a phone.", call:"A fast storefront built around the product, clear variants, and a short path to payment.", role:"Design and build", tags:["Storefront","Cart","Checkout"], weeks:"2-3 weeks", price:"from $250" },
-  { name:"B2B SaaS Website", kind:"Website", side:"B1", problem:"A strong tool explained in feature lists that a busy buyer never finishes reading.", call:"One point per screen, product shown working, pricing stated plainly, one action repeated.", role:"Design and build", tags:["Marketing site","Pricing","Demo path"], weeks:"2-3 weeks", price:"from $350" },
-  { name:"Support Agent", kind:"Automated agent", side:"B2", problem:"The same twenty questions answered by hand, and wrong answers when staff guess.", call:"Answers drawn only from the client's own documents, with sources shown and a clean handoff when unsure.", role:"Design and build", tags:["Documents","Citations","Handoff"], weeks:"2-4 weeks", price:"from $250" },
-  { name:"Ops Dashboard", kind:"SaaS product", side:"B3", problem:"Work spread across five tools, so nobody can see what is late until a client complains.", call:"One board for jobs, approvals and alerts, fed by the tools already in use.", role:"Design and build", tags:["Workflows","Approvals","Alerts"], weeks:"3-5 weeks", price:"from $750" },
+  { name:"Booking Agent", kind:"Automated agent", problem:"A clinic takes bookings by phone all day and still double-books the same chair.", call:"One agent that checks the real calendar first, offers only open times, and writes the booking back with a confirmation.", role:"Design and build", tags:["Calendar","Confirmations","Handoff to staff"], weeks:"2-3 weeks", price:"from $250" },
+  { name:"SaaS Client Portal", kind:"SaaS product", problem:"Clients chase invoices and files over email because there is no single place to look.", call:"Accounts, plans, billing and files in one portal, with the admin view the owner actually needs.", role:"Design and build", tags:["Accounts","Billing","Dashboard"], weeks:"3-5 weeks", price:"from $750" },
+  { name:"Shopify Storefront", kind:"Shopify store", problem:"A good product buried in a slow theme, with a checkout nobody finishes on a phone.", call:"A fast storefront built around the product, clear variants, and a short path to payment.", role:"Design and build", tags:["Storefront","Cart","Checkout"], weeks:"2-3 weeks", price:"from $250" },
+  { name:"B2B SaaS Website", kind:"Website", problem:"A strong tool explained in feature lists that a busy buyer never finishes reading.", call:"One point per screen, product shown working, pricing stated plainly, one action repeated.", role:"Design and build", tags:["Marketing site","Pricing","Demo path"], weeks:"2-3 weeks", price:"from $350" },
+  { name:"Support Agent", kind:"Automated agent", problem:"The same twenty questions answered by hand, and wrong answers when staff guess.", call:"Answers drawn only from the client's own documents, with sources shown and a clean handoff when unsure.", role:"Design and build", tags:["Documents","Citations","Handoff"], weeks:"2-4 weeks", price:"from $250" },
+  { name:"Ops Dashboard", kind:"SaaS product", problem:"Work spread across five tools, so nobody can see what is late until a client complains.", call:"One board for jobs, approvals and alerts, fed by the tools already in use.", role:"Design and build", tags:["Workflows","Approvals","Alerts"], weeks:"3-5 weeks", price:"from $750" },
 ];
 
 const SERVICES = [
@@ -66,9 +77,40 @@ function useClock() {
   return now;
 }
 
+function PreviewBody({ id, head, sub, cta }: { id:string; head:string; sub:string; cta:string }) {
+  return (
+    <div className={s.previewBody} key={id}>
+      <p className={s.previewHead}>{head}</p>
+      <p className={s.previewSub}>{sub}</p>
+      {id === "saas" && (
+        <div className={s.mockBars} aria-hidden="true">
+          {[42,68,55,84,63,96].map((h,i)=>(<span key={i} style={{height:`${h}%`}} />))}
+        </div>
+      )}
+      {id === "agent" && (
+        <div className={s.mockChat} aria-hidden="true">
+          <span className={s.bubbleThem}>Any time Thursday?</span>
+          <span className={s.bubbleMe}>Thursday 10:30 or 14:00 are open. Booked: 10:30, confirmation sent.</span>
+        </div>
+      )}
+      {id === "shopify" && (
+        <div className={s.mockGrid} aria-hidden="true">
+          {[0,1,2].map((i)=>(<span key={i} className={s.mockProduct}><i /><b>$49</b></span>))}
+        </div>
+      )}
+      {id === "website" && (
+        <div className={s.mockRows} aria-hidden="true"><span /><span /><span /></div>
+      )}
+      <span className={s.previewCta}>{cta}</span>
+    </div>
+  );
+}
+
 export default function AwardHome() {
   const root = useRef<HTMLDivElement>(null);
   const clock = useClock();
+  const [preview, setPreview] = useState<(typeof PREVIEWS)[number]["id"]>("website");
+  const [device, setDevice] = useState<"desktop"|"phone">("desktop");
   const [openBuild, setOpenBuild] = useState(0);
   const [openService, setOpenService] = useState(0);
   const [openFaq, setOpenFaq] = useState(-1);
@@ -77,6 +119,7 @@ export default function AwardHome() {
   const [retainer, setRetainer] = useState(false);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name:"", email:"", build:"Website", budget:"$250-$750", message:"" });
+  const active = PREVIEWS.find((p) => p.id === preview) ?? PREVIEWS[0];
 
   const est = useMemo(() => {
     const t = TYPES.find((x) => x.id === typeId) ?? TYPES[0];
@@ -96,18 +139,15 @@ export default function AwardHome() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
     const ctx = gsap.context(() => {
-      gsap.fromTo(`.${s.line} span`, { yPercent: 115 }, { yPercent: 0, duration: 1, ease: "power4.out", stagger: 0.09, delay: 0.1 });
-      gsap.fromTo(`.${s.discWrap}`, { xPercent: 26, rotate: -8, opacity: 0 }, { xPercent: 0, rotate: 0, opacity: 1, duration: 1.2, ease: "power3.out", delay: 0.25 });
-      gsap.to(`.${s.disc}`, { rotate: 360, duration: 24, ease: "none", repeat: -1 });
-      gsap.to(`.${s.discWrap}`, { yPercent: 14, ease: "none", scrollTrigger: { trigger: `.${s.hero}`, start: "top top", end: "bottom top", scrub: true } });
+      gsap.fromTo(`.${s.line} span`, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: "power4.out", stagger: 0.08, delay: 0.05 });
+      gsap.fromTo(`.${s.browser}`, { y: 44, opacity: 0, rotateX: 4 }, { y: 0, opacity: 1, rotateX: 0, duration: 1.05, ease: "power3.out", delay: 0.2 });
+      gsap.to(`.${s.browser}`, { y: -26, ease: "none", scrollTrigger: { trigger: `.${s.hero}`, start: "top top", end: "bottom top", scrub: true } });
       gsap.utils.toArray<HTMLElement>(`.${s.reveal}`).forEach((el) => {
-        gsap.fromTo(el, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%" } });
+        gsap.fromTo(el, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 90%" } });
       });
-      gsap.fromTo(`.${s.progress}`, { scaleY: 0 }, { scaleY: 1, ease: "none",
+      gsap.fromTo(`.${s.progress}`, { scaleX: 0 }, { scaleX: 1, ease: "none",
         scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 } });
-      gsap.fromTo(`.${s.footName}`, { xPercent: 4 }, { xPercent: -4, ease: "none",
-        scrollTrigger: { trigger: `.${s.footer}`, start: "top bottom", end: "bottom bottom", scrub: true } });
     }, root);
     return () => { ctx.revert(); gsap.ticker.remove(raf); lenis.destroy(); };
   }, []);
@@ -127,7 +167,7 @@ export default function AwardHome() {
       <a className={s.skip} href="#work">Skip to work</a>
       <div className={s.progress} aria-hidden="true" />
       <header className={s.header}>
-        <a className={s.brand} href="#top"><span className={s.brandDisc} aria-hidden="true" />Zulfiqar Ali</a>
+        <a className={s.brand} href="#top"><span className={s.brandMark} aria-hidden="true">&lt;/&gt;</span>Zulfiqar Ali</a>
         <nav className={s.nav} aria-label="Main">
           <a href="#work">Work</a><a href="#services">Services</a><a href="#packages">Packages</a>
           <a href="#rates">Rates</a><a href="#about">About</a><a href="#contact">Contact</a>
@@ -142,27 +182,44 @@ export default function AwardHome() {
           <div className={s.heroCopy}>
             <p className={s.kicker}>Full-stack product builder for websites, SaaS products, automated agents and Shopify stores</p>
             <h1 className={s.h1}>
-              <span className={s.line}><span>One builder.</span></span>
-              <span className={s.line}><span>One product.</span></span>
-              <span className={s.line}><span className={s.red}>One date, kept.</span></span>
+              <span className={s.line}><span>I build the</span></span>
+              <span className={s.line}><span>product, then</span></span>
+              <span className={s.line}><span className={s.accent}>ship it live.</span></span>
             </h1>
-            <p className={s.lede}>Websites built like products, products built to be used. Fixed scope, a working link in the first week, and the person who scopes it is the person who ships it.</p>
+            <p className={s.lede}>One web developer from first scope to launch day. Fixed price, a working link in the first week, and the person who scopes it is the person who ships it. Try the tabs: this is the work, in the browser, where it belongs.</p>
             <p className={s.priceLine}>Websites from $350 · SaaS from $750 · Agents and Shopify from $250 · Audit $50, credited</p>
             <div className={s.actions}>
               <a className={s.btnBig} href="#contact">Start a project</a>
               <a className={s.btnGhostBig} href="#work">See the builds</a>
             </div>
           </div>
-          <div className={s.discWrap} aria-hidden="true">
-            <div className={s.disc}>
-              <div className={s.label}>
-                <span className={s.labelName}>Zulfiqar Ali</span>
-                <span className={s.labelSub}>Websites · SaaS · Agents · Shopify</span>
-                <span className={s.labelSub}>Faisalabad, Pakistan</span>
+
+          <div className={s.browserWrap}>
+            <div className={`${s.browser} ${device === "phone" ? s.browserPhone : ""}`}>
+              <div className={s.chromeBar}>
+                <span className={s.chromeDots} aria-hidden="true"><i /><i /><i /></span>
+                <span className={s.urlBar}><span className={s.lock} aria-hidden="true" />{active.url}</span>
+                <span className={s.deviceToggle} role="group" aria-label="Preview size">
+                  <button type="button" aria-pressed={device === "desktop"} className={device === "desktop" ? s.deviceOn : ""} onClick={() => setDevice("desktop")}>Desktop</button>
+                  <button type="button" aria-pressed={device === "phone"} className={device === "phone" ? s.deviceOn : ""} onClick={() => setDevice("phone")}>Phone</button>
+                </span>
+              </div>
+              <div className={s.tabBar} role="tablist" aria-label="Build types">
+                {PREVIEWS.map((p) => (
+                  <button key={p.id} type="button" role="tab" aria-selected={preview === p.id}
+                    className={`${s.tab} ${preview === p.id ? s.tabOn : ""}`}
+                    onClick={() => setPreview(p.id)}>{p.tab}</button>
+                ))}
+              </div>
+              <PreviewBody id={active.id} head={active.head} sub={active.sub} cta={active.cta} />
+              <div className={s.statusBar}>
+                <span><span className={s.dot} aria-hidden="true" />Live preview</span>
+                <span>{active.tab} · {active.price} · {active.time}</span>
               </div>
             </div>
-            <div className={s.sticker}>Projects<br />from $250</div>
+            <p className={s.browserNote}>Concept preview with simulated data. Your build gets a real working link in the first week.</p>
           </div>
+
           <dl className={s.strip}>
             <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
             <div><dt>Languages</dt><dd>English and Urdu</dd></div>
@@ -173,28 +230,23 @@ export default function AwardHome() {
           </dl>
         </section>
 
-        <div className={s.marquee} aria-hidden="true"><div className={s.marqueeInner}>
-          {Array.from({length:2}).map((_,i)=>(<span key={i}>Websites — SaaS products — Automated agents — Shopify stores — Fixed scope — Ship date agreed —&nbsp;</span>))}
-        </div></div>
-
         <section className={s.section} id="work">
           <div className={s.secHead}>
-            <h2 className={s.h2}>The tracklist</h2>
-            <p>Six concept builds, side A and side B. Press a track to read the problem, the call, and the price. Every build is labelled honestly: concept build, simulated data.</p>
+            <h2 className={s.h2}>Selected builds</h2>
+            <p>Six concept builds, each with the problem, the call, the role and the price. Open one to read it. Every build is labelled honestly: concept build, simulated data.</p>
           </div>
-          <div className={s.tracks}>
+          <div className={s.builds}>
             {BUILDS.map((b, i) => (
-              <article key={b.name} className={s.track}>
-                <button type="button" className={s.trackHead} aria-expanded={openBuild === i}
+              <article key={b.name} className={`${s.build} ${s.reveal}`}>
+                <button type="button" className={s.buildHead} aria-expanded={openBuild === i}
                   onClick={() => setOpenBuild(openBuild === i ? -1 : i)}>
-                  <span className={s.side}>{b.side}</span>
-                  <span className={s.trackName}>{b.name}</span>
-                  <span className={s.trackKind}>{b.kind}</span>
-                  <span className={s.trackMeta}>{b.weeks} · {b.price}</span>
+                  <span className={s.buildName}>{b.name}</span>
+                  <span className={s.kindPill}>{b.kind}</span>
+                  <span className={s.buildMeta}>{b.weeks} · {b.price}</span>
                   <span className={s.plus} aria-hidden="true">{openBuild === i ? "–" : "+"}</span>
                 </button>
-                <div className={`${s.trackBody} ${openBuild === i ? s.open : ""}`}>
-                  <div className={s.trackInner}>
+                <div className={`${s.expand} ${openBuild === i ? s.open : ""}`}>
+                  <div className={s.expandInner}>
                     <p className={s.stamp}>Concept build · simulated data</p>
                     <div className={s.cols}>
                       <div><h3>The problem</h3><p>{b.problem}</p></div>
@@ -217,14 +269,14 @@ export default function AwardHome() {
           </div>
           <div className={s.services}>
             {SERVICES.map((sv, i) => (
-              <article key={sv.name} className={s.service}>
+              <article key={sv.name} className={`${s.service} ${s.reveal}`}>
                 <button type="button" className={s.serviceHead} aria-expanded={openService === i}
                   onClick={() => setOpenService(openService === i ? -1 : i)}>
                   <span className={s.serviceName}>{sv.name}</span>
                   <span className={s.serviceMeta}>{sv.time} · {sv.rate}</span>
                   <span className={s.plus} aria-hidden="true">{openService === i ? "–" : "+"}</span>
                 </button>
-                <div className={`${s.trackBody} ${openService === i ? s.open : ""}`}>
+                <div className={`${s.expand} ${openService === i ? s.open : ""}`}>
                   <div className={s.serviceInner}>
                     <p>{sv.detail}</p>
                     <p className={s.includes}>Included: {sv.includes}</p>
@@ -235,10 +287,10 @@ export default function AwardHome() {
             ))}
           </div>
           <ol className={s.process}>
-            <li><strong>Scope</strong><span>Fixed scope, price and ship date in writing, from the $50 audit.</span></li>
-            <li><strong>Build</strong><span>A working link in the first week, updated as it grows.</span></li>
-            <li><strong>Check</strong><span>Phone and desktop, payment paths, forms and speed, tested before launch.</span></li>
-            <li><strong>Ship</strong><span>Launch on the date agreed, 14 days of defect fixes included.</span></li>
+            <li className={s.reveal}><strong>Scope</strong><span>Fixed scope, price and ship date in writing, from the $50 audit.</span></li>
+            <li className={s.reveal}><strong>Build</strong><span>A working link in the first week, updated as it grows.</span></li>
+            <li className={s.reveal}><strong>Check</strong><span>Phone and desktop, payment paths, forms and speed, tested before launch.</span></li>
+            <li className={s.reveal}><strong>Ship</strong><span>Launch on the date agreed, 14 days of defect fixes included.</span></li>
           </ol>
         </section>
 
@@ -250,8 +302,8 @@ export default function AwardHome() {
           <div className={s.packages}>
             {PACKAGES.map((p) => (
               <article key={p.name} className={`${s.package} ${s.reveal}`}>
-                <span className={s.pkgSticker}>{p.price}</span>
                 <h3>{p.name}</h3>
+                <p className={s.pkgPrice}>{p.price}</p>
                 <p className={s.pkgNote}>{p.note}</p>
                 <ul>{p.includes.map((x) => <li key={x}>{x}</li>)}</ul>
                 <a className={s.btn} href="#contact">Start a project</a>
@@ -290,7 +342,7 @@ export default function AwardHome() {
         <section className={s.section} id="proof">
           <div className={s.secHead}>
             <h2 className={s.h2}>Proof, without inventing any</h2>
-            <p>No client logos, reviews or earnings are stated on this page, because none are being claimed. What you can check before paying anything:</p>
+            <p>No client logos, reviews or earnings are stated on this page, because none are being stated. What you can check before paying anything:</p>
           </div>
           <ul className={s.proof}>
             <li className={s.reveal}><strong>Fixed scope first.</strong> Price and ship date in writing from the audit, before the build.</li>
@@ -302,8 +354,8 @@ export default function AwardHome() {
 
         <section className={s.section} id="about">
           <div className={s.secHead}>
-            <h2 className={s.h2}>Liner notes</h2>
-            <p>One builder, no handoffs. The same details top freelancers put on their profiles, nothing added and nothing hidden.</p>
+            <h2 className={s.h2}>About the builder</h2>
+            <p>One web developer, no handoffs. The same details top freelancers put on their profiles, nothing added and nothing hidden.</p>
           </div>
           <dl className={s.profile}>
             <div><dt>Name</dt><dd>Zulfiqar Ali</dd></div>
@@ -334,7 +386,7 @@ export default function AwardHome() {
                   onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
                   <span>{f.q}</span><span className={s.plus} aria-hidden="true">{openFaq === i ? "–" : "+"}</span>
                 </button>
-                <div className={`${s.trackBody} ${openFaq === i ? s.open : ""}`}>
+                <div className={`${s.expand} ${openFaq === i ? s.open : ""}`}>
                   <div className={s.faqInner}><p>{f.a}</p></div>
                 </div>
               </article>
@@ -344,7 +396,7 @@ export default function AwardHome() {
 
         <section className={`${s.section} ${s.contact}`} id="contact">
           <div className={s.secHead}>
-            <h2 className={s.h2}>Request a track</h2>
+            <h2 className={s.h2}>Start a project</h2>
             <p>Tell me what you are building. The form opens a prefilled email; nothing is paid or submitted on this page. Replies within minutes to one hour, in all time zones.</p>
           </div>
           <form className={s.form} onSubmit={submitForm}>
@@ -377,15 +429,14 @@ export default function AwardHome() {
 
       <footer className={s.footer}>
         <div className={s.footTop}>
-          <span>Zulfiqar Ali · Faisalabad, Pakistan</span>
+          <span className={s.brand}><span className={s.brandMark} aria-hidden="true">&lt;/&gt;</span>Zulfiqar Ali · Faisalabad, Pakistan</span>
           <span>Available in all time zones · replies within minutes to one hour</span>
           <span className={s.footLinks}>
             <a href="#work">Work</a><a href="#packages">Packages</a><a href="#contact">Start a project</a>
             <button type="button" className={s.copyBtn} onClick={copyEmail}>{copied ? "Copied" : "Copy email"}</button>
           </span>
         </div>
-        <div className={s.footName} aria-hidden="true">ZULFIQAR ALI</div>
-        <p className={s.colophon}>Version 40 · Concept builds on this page use simulated data and are labelled as such. No client logos, reviews or earnings are stated.</p>
+        <p className={s.colophon}>Version 41 · Concept builds on this page use simulated data and are labelled as such. No client logos, reviews or earnings are stated.</p>
       </footer>
     </div>
   );
