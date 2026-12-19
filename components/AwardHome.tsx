@@ -1,302 +1,290 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 import styles from "./AwardHome.module.css";
 
 const EMAIL = "contact.zulfi3402135@icloud.com";
 
-const builds = [
-  { name:"Booking Agent", kind:"Automated agent", price:"from $250", weeks:"2 weeks", role:"Design and build", tags:"Chat, calendar, reminders", hue:"#dcebf2", problem:"A clinic loses bookings when nobody answers after hours.", call:"The agent answers, checks the diary, books the slot and sends a reminder. A person takes over when a question sits outside the script." },
-  { name:"SaaS Client Portal", kind:"SaaS product", price:"from $750", weeks:"4 weeks", role:"Product, design, build", tags:"Accounts, billing, invoices", hue:"#f3e2b8", problem:"Clients ask for invoices and files by email, one thread at a time.", call:"One login holds plans, invoices and files. Payment runs through checkout, and every invoice downloads as a clean record." },
-  { name:"Shopify Storefront", kind:"Shopify store", price:"from $250", weeks:"2 weeks", role:"Design and build", tags:"Filters, quick view, cart", hue:"#f6cf9f", problem:"Shoppers leave when finding a size takes five taps.", call:"Filters sit beside the grid, quick view opens in place, and the cart stays one tap away on every screen." },
-  { name:"B2B SaaS Website", kind:"Website", price:"from $350", weeks:"3 weeks", role:"Copy, design, build", tags:"Product pages, pricing, FAQ", hue:"#e8d8c8", problem:"A good product reads like every other product in its market.", call:"Each page states one claim, shows the working screen, then answers the price question before the reader has to ask." },
-  { name:"Support Agent", kind:"Automated agent", price:"from $250", weeks:"2 weeks", role:"Design and build", tags:"Help docs, citations, handoff", hue:"#d9e6d0", problem:"The same ten questions eat the support day.", call:"Answers come from your own help docs, each one citing the page it came from. Anything unsure goes to a person with the thread attached." },
-  { name:"Ops Dashboard", kind:"SaaS product", price:"from $750", weeks:"4 weeks", role:"Product, design, build", tags:"Workflows, approvals, log", hue:"#e3d3e0", problem:"Work waits in inboxes because nobody sees the queue.", call:"One board shows each job, who holds it and what waits on approval. A live log records every change." },
+type Build = { name: string; kind: string; problem: string; call: string; role: string; tags: string[]; weeks: string; price: string; hue: string };
+const BUILDS: Build[] = [
+  { name: "Booking Agent", kind: "Automated agent", problem: "A clinic loses bookings after hours because nobody answers the phone or the inbox.", call: "An agent that answers, checks the calendar, books the slot, and sends the reminder — with a human handoff the moment a case gets tricky.", role: "Design + build", tags: ["Next.js", "Calendar", "WhatsApp"], weeks: "2 weeks", price: "from $250", hue: "#ffd400" },
+  { name: "SaaS Client Portal", kind: "SaaS product", problem: "Clients email for invoices, files, and status updates because there is no single place to look.", call: "One portal: accounts, plans, checkout, invoices, and a dashboard the owner reads in ten seconds.", role: "Design + build", tags: ["Next.js", "Stripe", "Postgres"], weeks: "4–6 weeks", price: "from $750", hue: "#f4f1e8" },
+  { name: "Shopify Storefront", kind: "Shopify store", problem: "A good product buried in a slow theme, with filters that fight the shopper.", call: "A fast storefront with plain filters, quick view, and a cart that never loses the buyer.", role: "Design + build", tags: ["Shopify", "Liquid", "CRO"], weeks: "2–3 weeks", price: "from $250", hue: "#ffb59e" },
+  { name: "B2B SaaS Site", kind: "Website", problem: "Founders explain the product on calls because the site never says what it does.", call: "A site that states the offer in one line, shows the product working, and prices it in the open.", role: "Design + build", tags: ["Next.js", "TypeScript", "SEO"], weeks: "2 weeks", price: "from $350", hue: "#b9d7c5" },
+  { name: "Support Agent", kind: "Automated agent", problem: "The same twenty questions eat the support inbox every single day.", call: "An agent grounded in the help docs, answering with citations, handing off when unsure.", role: "Design + build", tags: ["RAG", "Docs", "Handoff"], weeks: "2–3 weeks", price: "from $250", hue: "#a8c8ec" },
+  { name: "Ops Dashboard", kind: "SaaS product", problem: "Operations live in five tabs and a spreadsheet nobody trusts.", call: "One screen: the numbers that matter, the live log, and approvals that take one click.", role: "Design + build", tags: ["React", "Charts", "APIs"], weeks: "4 weeks", price: "from $750", hue: "#e3c8f2" },
 ];
 
-const services = [
-  { name:"Automated agents", rate:"from $250", time:"2 weeks", includes:"Booking or support flow, your words and rules, handoff to a person, tested on real questions" },
-  { name:"Shopify stores", rate:"from $250", time:"2 weeks", includes:"Storefront design, product and cart pages, filters, checkout setup, phone-first layout" },
-  { name:"Websites", rate:"from $350", time:"3 weeks", includes:"Pages written and designed around one offer, pricing and questions answered, fast on every device" },
-  { name:"SaaS products", rate:"from $750", time:"4 weeks", includes:"Accounts, core workflow, billing, admin view, launch checklist and handover notes" },
+const SERVICES = [
+  { name: "Automated agents", includes: "Booking, support, and ops agents wired into your tools, with human handoff built in.", time: "2–3 weeks", rate: "from $250" },
+  { name: "Shopify stores", includes: "Storefront, product pages, filters, cart, and checkout set up to sell from day one.", time: "2–3 weeks", rate: "from $250" },
+  { name: "Websites", includes: "A site that says what you do in one line and turns readers into calls.", time: "2 weeks", rate: "from $350" },
+  { name: "SaaS products", includes: "Accounts, billing, dashboards, and the core workflow — a product customers can pay for.", time: "4–6 weeks", rate: "from $750" },
 ];
 
-const steps = [
-  { hour:"Day one", title:"The audit", text:"A $50 audit of what you have. The fee comes off the build price if we go ahead. You get a fixed scope and a ship date in writing." },
-  { hour:"Week one", title:"The shape", text:"Screens and words first, in the open. You comment on the real thing, not a slide about the thing." },
-  { hour:"Build weeks", title:"The build", text:"One product at a time, mine only. A short note lands each evening: done, next, anything waiting on you." },
-  { hour:"Ship day", title:"The handover", text:"Live on your domain, accounts in your name, notes you can hand to any developer later. Retainer cover from $250 a month if you want it." },
+const TYPES = [
+  { id: "agent", label: "Automated agent", base: 250, weeks: 2 },
+  { id: "shopify", label: "Shopify store", base: 250, weeks: 2 },
+  { id: "website", label: "Website", base: 350, weeks: 2 },
+  { id: "saas", label: "SaaS product", base: 750, weeks: 5 },
+] as const;
+const FEATURES = [
+  { id: "payments", label: "Payments", add: 150 },
+  { id: "accounts", label: "User accounts", add: 150 },
+  { id: "dashboard", label: "Dashboard", add: 200 },
+  { id: "integrations", label: "Tool integrations", add: 120 },
+  { id: "copy", label: "Copy written for you", add: 100 },
+] as const;
+
+const FAQS = [
+  { q: "Are these real client projects?", a: "No. Every build shown here is a concept build with simulated data, labelled that way on the page. What you are judging is the standard of the work and how I think, not a client list I do not have yet." },
+  { q: "Why are the rates low?", a: "Founding rates. I am building a client base, so the first builds are priced to start, not to stay. The audit is $50 and credited toward the build if we go ahead." },
+  { q: "How does the January slot work?", a: "One build at a time. We agree the scope and the ship date before work starts, you get progress as it happens, and the product ships on the date agreed." },
+  { q: "Where are you, and when do you work?", a: "Faisalabad, Pakistan — PKT, UTC+5. That overlaps the European working day and US mornings. I reply within one working day, in English or Urdu." },
+  { q: "What do you need from me to start?", a: "One call or one long email: what the product must do, who pays for it, and what exists already. From there I write the scope, the price, and the date." },
 ];
 
-const faqs = [
-  { q:"Are the builds on this page real client work?", a:"They are concept builds with simulated data, labelled as such. They show how I design and build. I will not dress a concept up as a client, and I will not invent reviews, earnings or hire counts." },
-  { q:"What does the $50 audit cover?", a:"A written read of your current site or product: what stops buyers, what to fix first, and a fixed price for the build. If we build together, the $50 comes off that price." },
-  { q:"How do time zones work?", a:"I work from Faisalabad, Pakistan time, UTC+5. That covers the European working day and the US morning. You get a reply within one working day, usually much sooner." },
-  { q:"What do you need from me to start?", a:"One call or a written brief, your logo and words if you have them, and one person who can say yes. I handle design, build and launch." },
-  { q:"What if the date slips?", a:"The date is agreed before money moves. If I see a risk, you hear about it the day I see it, with the new date and the reason." },
-];
+function useClock() {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const tick = () => setNow(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date()));
+    tick(); const t = setInterval(tick, 1000); return () => clearInterval(t);
+  }, []);
+  return now;
+}
 
-const profile: [string,string][] = [
-  ["Headline","Product Engineer for SaaS Founders"],
-  ["Based in","Faisalabad, Pakistan"],
-  ["Time zone","PKT, UTC+5, live clock in the header"],
-  ["Overlap","European day, US morning"],
-  ["Languages","English and Urdu"],
-  ["Rate","Founding rates, audit $50 credited"],
-  ["Availability","One build slot, January 2027"],
-  ["Response","Within one working day"],
-  ["Tools","Next.js, TypeScript, React, Shopify, GSAP"],
-];
-
-const kinds = [
-  { id:"agent", label:"Automated agent", low:250, high:400 },
-  { id:"shopify", label:"Shopify store", low:250, high:450 },
-  { id:"website", label:"Website", low:350, high:600 },
-  { id:"saas", label:"SaaS product", low:750, high:1200 },
-];
-
-export default function AwardHome(){
+export default function AwardHome() {
   const root = useRef<HTMLDivElement>(null);
-  const [open,setOpen] = useState(0);
-  const [faq,setFaq] = useState(0);
-  const [kind,setKind] = useState(kinds[0]);
-  const [rush,setRush] = useState(false);
-  const [retainer,setRetainer] = useState(false);
-  const [copied,setCopied] = useState(false);
-  const [clock,setClock] = useState("");
+  const clock = useClock();
+  const [open, setOpen] = useState(0);
+  const [faq, setFaq] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [type, setType] = useState<(typeof TYPES)[number]>(TYPES[3]);
+  const [feats, setFeats] = useState<string[]>(["payments", "dashboard"]);
+  const [rush, setRush] = useState(false);
+  const [retainer, setRetainer] = useState(false);
 
-  useEffect(()=>{
-    const tick=()=>setClock(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit"}));
-    tick(); const id=setInterval(tick,30000); return ()=>clearInterval(id);
-  },[]);
+  const estimate = useMemo(() => {
+    let total = type.base + FEATURES.filter(f => feats.includes(f.id)).reduce((s, f) => s + f.add, 0);
+    if (rush) total = Math.round(total * 1.4);
+    const weeks = Math.max(1, type.weeks + Math.floor(feats.length / 2) - (rush ? 1 : 0));
+    const ship = new Date(2027, 0, 5 + weeks * 7);
+    return { low: total, high: Math.round(total * 1.35), weeks, shipLabel: ship.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
+  }, [type, feats, rush]);
 
-  useEffect(()=>{
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let ctx:any; let lenis:any; let raf=0;
-    (async()=>{
-      const gsapMod = await import("gsap");
-      const stMod = await import("gsap/ScrollTrigger");
-      const lenisMod = await import("lenis");
-      const gsap = gsapMod.default; gsap.registerPlugin(stMod.ScrollTrigger);
-      lenis = new lenisMod.default({ lerp:0.09 });
-      lenis.on("scroll", stMod.ScrollTrigger.update);
-      const loop=(t:number)=>{ lenis.raf(t); raf=requestAnimationFrame(loop); };
-      raf=requestAnimationFrame(loop);
-      ctx = gsap.context(()=>{
-        gsap.fromTo("[data-line]",{yPercent:115},{yPercent:0,duration:1.1,stagger:0.12,ease:"power4.out",delay:0.15});
-        gsap.fromTo("[data-arch]",{clipPath:"inset(100% 0 0 0 round 999px 999px 0 0)"},{clipPath:"inset(0% 0 0 0 round 999px 999px 0 0)",duration:1.3,ease:"power3.inOut",delay:0.3});
-        const sky = root.current?.querySelector("[data-sky]") as HTMLElement|null;
-        const stops:[string,string][] = [["#f6cf9f","top"],["#dcebf2","#work"],["#fff3d6","#services"],["#fbe3c5","#process"],["#8a4632","#rates"],["#274b57","#about"],["#122c3a","#questions"],["#081826","#contact"]];
-        stops.slice(1).forEach(([color,sel])=>{
-          gsap.to(sky,{backgroundColor:color,ease:"none",scrollTrigger:{trigger:sel,start:"top 75%",end:"top 25%",scrub:true}});
-        });
-        gsap.to("[data-sun]",{x:()=>window.innerWidth*0.72,y:()=>-window.innerHeight*0.34,backgroundColor:"#f2e3b3",ease:"none",
-          scrollTrigger:{trigger:root.current,start:"top top",end:"55% top",scrub:0.6}});
-        gsap.to("[data-sun]",{y:()=>window.innerHeight*0.42,backgroundColor:"#e8e4d8",scale:0.62,ease:"none",
-          scrollTrigger:{trigger:"#rates",start:"top bottom",end:"bottom top",scrub:0.6}});
-        gsap.utils.toArray<HTMLElement>("[data-rise]").forEach(el=>{
-          gsap.fromTo(el,{y:56,opacity:0},{y:0,opacity:1,duration:0.95,ease:"power3.out",
-            scrollTrigger:{trigger:el,start:"top 86%"}});
-        });
-        gsap.utils.toArray<HTMLElement>("[data-window]").forEach((el,i)=>{
-          gsap.fromTo(el,{clipPath:"inset(88% 6% 0 6% round 999px 999px 0 0)"},{clipPath:"inset(0% 0% 0 0% round 999px 999px 0 0)",ease:"none",
-            scrollTrigger:{trigger:el,start:"top 92%",end:"top 38%",scrub:0.5}});
-          gsap.to(el.querySelector("[data-drift]"),{y:i%2?26:-26,ease:"none",
-            scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:0.6}});
-        });
-        gsap.to("[data-track]",{xPercent:-50,ease:"none",duration:26,repeat:-1});
-        gsap.fromTo("[data-progress]",{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:root.current,start:"top top",end:"bottom bottom",scrub:0.3}});
-        gsap.to("[data-footname]",{xPercent:-14,ease:"none",scrollTrigger:{trigger:"#contact",start:"top bottom",end:"bottom bottom",scrub:0.6}});
-        gsap.utils.toArray<HTMLElement>("[data-count]").forEach(el=>{
-          const end=Number(el.dataset.count||0); const obj={v:0};
-          gsap.to(obj,{v:end,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 90%"},
-            onUpdate:()=>{ el.textContent=String(Math.round(obj.v)); }});
-        });
-      },root);
-    })();
-    return ()=>{ cancelAnimationFrame(raf); lenis?.destroy(); ctx?.revert(); };
-  },[]);
+  const claimHref = `mailto:${EMAIL}?subject=${encodeURIComponent("January slot — " + type.label)}&body=${encodeURIComponent(`Hi Zulfiqar,\n\nI want the January slot for a ${type.label.toLowerCase()}.\nFeatures: ${feats.length ? FEATURES.filter(f => feats.includes(f.id)).map(f => f.label).join(", ") : "core only"}${rush ? "\nRush: yes" : ""}${retainer ? "\nRetainer after launch: yes ($250/mo)" : ""}\nEstimate shown on site: $${estimate.low}–$${estimate.high}, about ${estimate.weeks} weeks, ship around ${estimate.shipLabel}.\n\nAbout the product:\n`)}`;
 
-  const low = Math.round(kind.low*(rush?1.4:1));
-  const high = Math.round(kind.high*(rush?1.4:1));
-  const claim = `mailto:${EMAIL}?subject=${encodeURIComponent("January slot — "+kind.label)}&body=${encodeURIComponent(`Hello Zulfiqar,\n\nI want the January 2027 slot for a ${kind.label.toLowerCase()}. Estimate shown: $${low}–$${high}${rush?" (rush)":""}${retainer?", plus retainer from $250/mo":""}.\n\nAbout the product:\n`)}`;
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !root.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = new Lenis({ lerp: 0.09 });
+    lenis.on("scroll", ScrollTrigger.update);
+    const raf = (t: number) => lenis.raf(t * 1000);
+    gsap.ticker.add(raf); gsap.ticker.lagSmoothing(0);
+    const ctx = gsap.context(() => {
+      gsap.fromTo("[data-line]", { yPercent: 115 }, { yPercent: 0, duration: 1.05, ease: "power4.out", stagger: 0.09, delay: 0.1 });
+      gsap.fromTo("[data-machine]", { y: 60, rotate: 1.5, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.45 });
+      gsap.to("[data-portrait]", { yPercent: -10, ease: "none", scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true } });
+      gsap.utils.toArray<HTMLElement>("[data-rise]").forEach(el => {
+        gsap.fromTo(el, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-plate]").forEach((el, i) => {
+        gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.1, ease: "power4.inOut", scrollTrigger: { trigger: el, start: "top 85%" }, delay: (i % 2) * 0.08 });
+      });
+      gsap.to("[data-marquee]", { xPercent: -50, duration: 22, ease: "none", repeat: -1 });
+      gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+      gsap.fromTo("[data-footname]", { xPercent: 4 }, { xPercent: -4, ease: "none", scrollTrigger: { trigger: "[data-footer]", start: "top bottom", end: "bottom bottom", scrub: true } });
+      gsap.utils.toArray<HTMLElement>("[data-count]").forEach(el => {
+        const end = Number(el.dataset.count || 0); const obj = { v: 0 };
+        gsap.to(obj, { v: end, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 92%" }, onUpdate: () => { el.textContent = String(Math.round(obj.v)); } });
+      });
+    }, root);
+    return () => { ctx.revert(); gsap.ticker.remove(raf); lenis.destroy(); };
+  }, []);
 
-  const copyEmail = async()=>{
-    try{ await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(()=>setCopied(false),2200); }catch{}
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ }
   };
 
   return (
     <div ref={root} className={styles.page}>
-      <div data-sky className={styles.sky} aria-hidden="true" />
-      <div data-sun className={styles.sun} aria-hidden="true" />
-      <a className={styles.skip} href="#work">Skip to the work</a>
+      <a className={styles.skip} href="#work">Skip to work</a>
+      <div className={styles.progress} data-progress aria-hidden="true" />
       <header className={styles.header}>
-        <a href="#top" className={styles.brand}>Zulfiqar Ali</a>
+        <a href="#top" className={styles.brand}>Zulfiqar Ali<span>Product engineer</span></a>
         <nav className={styles.nav} aria-label="Sections">
-          <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a><a href="#contact">Contact</a>
+          <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a><a href="#questions">Questions</a>
         </nav>
-        <span className={styles.clock}>Faisalabad {clock} PKT</span>
-        <a className={styles.claimBtn} href="#rates">Claim the January slot</a>
-        <span data-progress className={styles.progress} aria-hidden="true" />
+        <div className={styles.headMeta}>
+          <span>Faisalabad {clock} PKT</span>
+          <a className={styles.headCta} href="#claim">Claim the January slot</a>
+        </div>
       </header>
-
-      <main id="top" className={styles.main}>
-        <section className={styles.hero}>
-          <div className={styles.heroText}>
-            <p className={styles.kicker}>Product Engineer for SaaS Founders, Faisalabad</p>
+      <main id="top">
+        <section className={styles.hero} data-hero>
+          <div className={styles.heroLeft}>
+            <p className={styles.kicker}>SaaS products · Automated agents · Websites · Shopify stores</p>
             <h1 className={styles.h1}>
-              <span className={styles.mask}><span data-line>One builder.</span></span>
-              <span className={styles.mask}><span data-line>One product.</span></span>
-              <span className={styles.mask}><span data-line>One date, kept.</span></span>
+              <span className={styles.mask}><span data-line>Try the</span></span>
+              <span className={styles.mask}><span data-line>product</span></span>
+              <span className={styles.mask}><span data-line>before you</span></span>
+              <span className={styles.mask}><span data-line>buy it.</span></span>
             </h1>
-            <p className={styles.lede}>I design and build SaaS products, automated agents, websites and Shopify stores for founders who need customers, not prototypes. Fixed scope, one build slot at a time, shipped on the date agreed.</p>
-            <div className={styles.heroActions}>
-              <a className={styles.primary} href="#rates">Claim the January slot</a>
-              <a className={styles.secondary} href="#work">See the builds</a>
+            <p className={styles.lede}>I am Zulfiqar Ali. I build one product at a time and ship it on the date agreed. The panel beside this text is not a picture of my work — it is my work. Price your build, see the date, then decide.</p>
+            <div className={styles.heroStats}>
+              <div><strong data-count="1">1</strong><span>build at a time</span></div>
+              <div><strong>$<span data-count="50">50</span></strong><span>audit, credited</span></div>
+              <div><strong data-count="6">6</strong><span>concept builds below</span></div>
+              <div><strong>Jan 27</strong><span>one slot open</span></div>
             </div>
-            <dl className={styles.stats}>
-              <div><dt>Build slot</dt><dd>0<span data-count="1">1</span></dd></div>
-              <div><dt>Concept builds</dt><dd>0<span data-count="6">6</span></dd></div>
-              <div><dt>Audit, credited</dt><dd>$<span data-count="50">50</span></dd></div>
-              <div><dt>Reply within</dt><dd><span data-count="1">1</span> day</dd></div>
-            </dl>
-          </div>
-          <figure className={styles.portraitWrap}>
-            <div data-arch className={styles.arch}>
+            <div className={styles.portraitWrap}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cut.webp" alt="Zulfiqar Ali" className={styles.portrait} />
+              <img data-portrait src="/cut.webp" alt="Zulfiqar Ali" className={styles.portrait} />
+              <p>Zulfiqar Ali — Faisalabad, Pakistan. English · Urdu. Replies within one working day.</p>
             </div>
-            <figcaption>Zulfiqar Ali. The person who answers is the person who builds.</figcaption>
-          </figure>
+          </div>
+          <div className={styles.machine} data-machine id="claim">
+            <div className={styles.machineHead}><span>Scope your build</span><span className={styles.live}><i />Live</span></div>
+            <p className={styles.machineLabel}>What are we building?</p>
+            <div className={styles.typeGrid} role="group" aria-label="Build type">
+              {TYPES.map(t => (
+                <button key={t.id} type="button" aria-pressed={type.id === t.id} className={type.id === t.id ? styles.typeOn : styles.type} onClick={() => setType(t)}>{t.label}<small>from ${t.base}</small></button>
+              ))}
+            </div>
+            <p className={styles.machineLabel}>What must it do?</p>
+            <div className={styles.featGrid}>
+              {FEATURES.map(f => {
+                const on = feats.includes(f.id);
+                return <button key={f.id} type="button" aria-pressed={on} className={on ? styles.featOn : styles.feat} onClick={() => setFeats(on ? feats.filter(x => x !== f.id) : [...feats, f.id])}>{on ? "✓ " : "+ "}{f.label}<small> +${f.add}</small></button>;
+              })}
+            </div>
+            <div className={styles.toggles}>
+              <button type="button" aria-pressed={rush} className={rush ? styles.featOn : styles.feat} onClick={() => setRush(!rush)}>Rush build <small>+40%</small></button>
+              <button type="button" aria-pressed={retainer} className={retainer ? styles.featOn : styles.feat} onClick={() => setRetainer(!retainer)}>Retainer after launch <small>$250/mo</small></button>
+            </div>
+            <div className={styles.readout} aria-live="polite">
+              <div><span>Estimate</span><strong>${estimate.low}–${estimate.high}</strong></div>
+              <div><span>Build time</span><strong>about {estimate.weeks} weeks</strong></div>
+              <div><span>Ship date</span><strong>{estimate.shipLabel}</strong></div>
+            </div>
+            <a className={styles.claimBtn} href={claimHref}>Claim the January slot with this scope</a>
+            <p className={styles.machineNote}>No payment on this page. The button opens an email with your scope already written. Final price is fixed in writing before work starts.</p>
+          </div>
         </section>
 
         <div className={styles.marquee} aria-hidden="true">
-          <div data-track className={styles.track}>
-            {[0,1].map(n=>(<span key={n}>SaaS products&nbsp;&nbsp;·&nbsp;&nbsp;Automated agents&nbsp;&nbsp;·&nbsp;&nbsp;Websites&nbsp;&nbsp;·&nbsp;&nbsp;Shopify stores&nbsp;&nbsp;·&nbsp;&nbsp;One slot, January 2027&nbsp;&nbsp;·&nbsp;&nbsp;</span>))}
+          <div data-marquee className={styles.marqueeTrack}>
+            {Array.from({ length: 2 }).map((_, i) => <span key={i}>One builder — no handoffs — one product — one date, kept — founding rates — concept builds labelled simulated —&nbsp;</span>)}
           </div>
         </div>
 
         <section id="work" className={styles.section}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Morning</span>
-            <h2>Six windows, opened one at a time.</h2>
-            <p>Concept builds with simulated data. Press a window to read the problem and the call I made.</p>
+          <div className={styles.secHead} data-rise>
+            <h2>Six builds,<br />opened up.</h2>
+            <p>Every one is a concept build with simulated data — labelled, not dressed up as client work. Press a build to read the problem and the call I made.</p>
           </div>
-          <div className={styles.windows}>
-            {builds.map((b,i)=>(
-              <article key={b.name} data-window className={`${styles.window} ${i%2?styles.offset:""}`} style={{background:b.hue}}>
-                <div data-drift>
-                  <button className={styles.windowBtn} aria-expanded={open===i} onClick={()=>setOpen(open===i?-1:i)}>
-                    <span className={styles.stamp}>Concept build · simulated data</span>
-                    <span className={styles.windowName}>{b.name}</span>
-                    <span className={styles.windowMeta}>{b.kind}, {b.price}, {b.weeks}</span>
-                    <span className={styles.windowToggle}>{open===i?"Close":"Open"}</span>
-                  </button>
-                  {open===i && (
-                    <div className={styles.windowBody}>
-                      <p><strong>The problem.</strong> {b.problem}</p>
-                      <p><strong>The call.</strong> {b.call}</p>
-                      <p className={styles.roleLine}>{b.role}. {b.tags}.</p>
-                    </div>
-                  )}
-                </div>
+          <div className={styles.workGrid}>
+            {BUILDS.map((b, i) => (
+              <article key={b.name} className={styles.plate} data-plate style={{ background: b.hue }}>
+                <button type="button" className={styles.plateBtn} aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                  <span className={styles.plateKind}>{b.kind}</span>
+                  <span className={styles.plateName}>{b.name}</span>
+                  <span className={styles.plateMeta}>{b.weeks} · {b.price}</span>
+                  <span className={styles.stamp}>Concept build · simulated data</span>
+                </button>
+                {open === i && (
+                  <div className={styles.plateBody}>
+                    <div><h3>The problem</h3><p>{b.problem}</p></div>
+                    <div><h3>The call</h3><p>{b.call}</p></div>
+                    <div className={styles.plateFacts}><span>{b.role}</span>{b.tags.map(t => <span key={t}>{t}</span>)}<span>{b.weeks}</span><span>{b.price}</span></div>
+                  </div>
+                )}
               </article>
             ))}
           </div>
         </section>
 
-        <section id="services" className={styles.section}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Midday</span>
-            <h2>Four things I build. Nothing else.</h2>
+        <section id="services" className={styles.sectionDark}>
+          <div className={styles.secHead} data-rise>
+            <h2>What you can<br />hire me to build.</h2>
+            <p>Four services, priced in the open. Each one includes the scope in writing, progress as it happens, and a ship date agreed before work starts.</p>
           </div>
-          <div className={styles.services}>
-            {services.map(s=>(
-              <article key={s.name} data-rise className={styles.service}>
-                <h3>{s.name}</h3>
-                <p>{s.includes}</p>
-                <p className={styles.serviceMeta}>{s.time}, {s.rate}</p>
-                <a href="#rates">Price it below</a>
-              </article>
+          <div>
+            {SERVICES.map(s => (
+              <a key={s.name} href="#claim" className={styles.serviceRow} data-rise>
+                <span className={styles.serviceName}>{s.name}</span>
+                <span className={styles.serviceInc}>{s.includes}</span>
+                <span className={styles.serviceTime}>{s.time}</span>
+                <span className={styles.serviceRate}>{s.rate}</span>
+              </a>
             ))}
           </div>
-        </section>
-
-        <section id="process" className={styles.section}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Afternoon</span>
-            <h2>How a build runs.</h2>
-          </div>
-          <ol className={styles.steps}>
-            {steps.map(s=>(
-              <li key={s.title} data-rise>
-                <span className={styles.stepHour}>{s.hour}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
+          <ol className={styles.process}>
+            <li data-rise><strong>Scope</strong><p>One call or one long email. I write what gets built, what it costs, and the date.</p></li>
+            <li data-rise><strong>Build</strong><p>You watch it take shape with progress updates, not silence until launch week.</p></li>
+            <li data-rise><strong>Ship</strong><p>Live on the date agreed, with the handover notes your team actually needs.</p></li>
+            <li data-rise><strong>Stay</strong><p>Optional retainer at $250/mo for fixes, small features, and honest advice.</p></li>
           </ol>
         </section>
 
-        <section id="rates" className={`${styles.section} ${styles.dark}`}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Dusk</span>
-            <h2>Founding rates, stated plainly.</h2>
-            <p>Audit $50, credited against the build. Agents and Shopify from $250. Websites from $350. SaaS from $750. Retainer from $250 a month.</p>
+        <section id="rates" className={styles.section}>
+          <div className={styles.secHead} data-rise>
+            <h2>Founding rates,<br />stated plainly.</h2>
+            <p>Low because I am building a client base, not because the work is small. When the January slot is taken, the next opening is priced again.</p>
           </div>
-          <div data-rise className={styles.estimator}>
-            <div className={styles.estKinds} role="group" aria-label="Build type">
-              {kinds.map(k=>(
-                <button key={k.id} aria-pressed={kind.id===k.id} className={kind.id===k.id?styles.kindOn:""} onClick={()=>setKind(k)}>{k.label}</button>
-              ))}
-            </div>
-            <label className={styles.check}><input type="checkbox" checked={rush} onChange={e=>setRush(e.target.checked)} /> Rush, plus 40 percent</label>
-            <label className={styles.check}><input type="checkbox" checked={retainer} onChange={e=>setRetainer(e.target.checked)} /> Add retainer cover, from $250 a month</label>
-            <p className={styles.range} aria-live="polite">${low}–${high}{retainer?" plus $250/mo":""}</p>
-            <p className={styles.estNote}>A range, not a quote. The audit fixes the exact price before any build money moves. No payment on this page.</p>
-            <a className={styles.primaryLight} href={claim}>Claim the January slot by email</a>
+          <div className={styles.rates} data-rise>
+            <div><span>Audit</span><strong>$50</strong><small>credited toward the build</small></div>
+            <div><span>Automated agent</span><strong>from $250</strong><small>2–3 weeks</small></div>
+            <div><span>Shopify store</span><strong>from $250</strong><small>2–3 weeks</small></div>
+            <div><span>Website</span><strong>from $350</strong><small>2 weeks</small></div>
+            <div><span>SaaS product</span><strong>from $750</strong><small>4–6 weeks</small></div>
+            <div><span>Retainer</span><strong>$250/mo</strong><small>after launch</small></div>
           </div>
         </section>
 
-        <section id="about" className={`${styles.section} ${styles.dark}`}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Evening</span>
-            <h2>One builder. No handoffs.</h2>
-            <p>You talk to the person doing the work, from first call to ship day.</p>
+        <section id="about" className={styles.sectionDark}>
+          <div className={styles.secHead} data-rise>
+            <h2>One builder.<br />No handoffs.</h2>
+            <p>You talk to the person writing the code. No account manager, no relay, no surprises about who did the work.</p>
           </div>
-          <dl data-rise className={styles.profile}>
-            {profile.map(([k,v])=>(<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+          <dl className={styles.profile} data-rise>
+            <div><dt>Headline</dt><dd>Product Engineer for SaaS Founders</dd></div>
+            <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
+            <div><dt>Timezone</dt><dd>PKT (UTC+5) — now {clock}</dd></div>
+            <div><dt>Overlap</dt><dd>Europe working day · US mornings</dd></div>
+            <div><dt>Languages</dt><dd>English · Urdu</dd></div>
+            <div><dt>Rate</dt><dd>Founding rates, from $250</dd></div>
+            <div><dt>Availability</dt><dd>One slot — January 2027</dd></div>
+            <div><dt>Response</dt><dd>Within one working day</dd></div>
+            <div><dt>Tools</dt><dd>Next.js · TypeScript · React · Shopify · Stripe · Postgres</dd></div>
           </dl>
         </section>
 
-        <section id="questions" className={`${styles.section} ${styles.dark}`}>
-          <div data-rise className={styles.sectionHead}>
-            <span className={styles.hour}>Night</span>
-            <h2>Questions, answered straight.</h2>
-          </div>
+        <section id="questions" className={styles.section}>
+          <div className={styles.secHead} data-rise><h2>Questions,<br />answered straight.</h2></div>
           <div className={styles.faqs}>
-            {faqs.map((f,i)=>(
+            {FAQS.map((f, i) => (
               <div key={f.q} className={styles.faq}>
-                <button aria-expanded={faq===i} onClick={()=>setFaq(faq===i?-1:i)}>{f.q}<span>{faq===i?"−":"+"}</span></button>
-                {faq===i && <p>{f.a}</p>}
+                <button type="button" aria-expanded={faq === i} onClick={() => setFaq(faq === i ? -1 : i)}>{f.q}<span aria-hidden="true">{faq === i ? "−" : "+"}</span></button>
+                {faq === i && <p>{f.a}</p>}
               </div>
             ))}
           </div>
         </section>
-
-        <footer id="contact" className={`${styles.section} ${styles.footer}`}>
-          <div data-rise>
-            <h2>The January slot is open.</h2>
-            <p>Write one paragraph about the product. I reply within one working day with the audit offer and the next step.</p>
-            <div className={styles.heroActions}>
-              <a className={styles.primaryLight} href={`mailto:${EMAIL}`}>Email Zulfiqar</a>
-              <button className={styles.secondaryLight} onClick={copyEmail}>{copied?"Copied":"Copy the email address"}</button>
-            </div>
-            <p className={styles.emailLine}>{EMAIL}</p>
-          </div>
-          <div className={styles.footNameWrap} aria-hidden="true"><span data-footname className={styles.footName}>Zulfiqar Ali — Zulfiqar Ali</span></div>
-          <p className={styles.colophon}>Version 28. Concept builds on this page carry simulated data. Faisalabad, PKT UTC+5.</p>
-        </footer>
       </main>
+
+      <footer className={styles.footer} data-footer>
+        <p className={styles.footLead} data-rise>The January slot is one build.<br />Price yours above, or just write.</p>
+        <div className={styles.footActions}>
+          <a className={styles.claimBtn} href={claimHref}>Claim the January slot</a>
+          <button type="button" className={styles.copyBtn} onClick={copyEmail}>{copied ? "Copied" : `Copy ${EMAIL}`}</button>
+        </div>
+        <div className={styles.footName} data-footname aria-hidden="true">ZULFIQAR ALI</div>
+        <p className={styles.colophon}>Version 29 · Zulfiqar Ali, Faisalabad · {clock} PKT · Concept builds on this page use simulated data.</p>
+      </footer>
     </div>
   );
 }
