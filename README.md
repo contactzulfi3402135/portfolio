@@ -1,7 +1,7 @@
 # Zulfiqar Ali — Portfolio
 
-The portfolio as a workbench: open the files, try the working demos, start a project from the terminal.
+I build your product. Then I try to break it.
 
-Software developer in Faisalabad, Pakistan. Custom websites, SaaS products, Shopify stores and automated agents.
+Software developer and ethical hacker in Faisalabad, Pakistan. Custom websites, SaaS products, Shopify stores and automated agents — built, attacked, fixed, then shipped.
 
 Built with Next.js, React and TypeScript. Deployed on Vercel.
