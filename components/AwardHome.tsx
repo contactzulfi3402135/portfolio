@@ -3,179 +3,237 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import s from "./AwardHome.module.css";
+import styles from "./AwardHome.module.css";
 
 const EMAIL = "contact.zulfi3402135@icloud.com";
 
-const builds = [
-  { name: "Booking Agent", kind: "Automated agent", price: "from $250", weeks: "1 to 2 weeks", problem: "Bookings arrive by message and phone, then get lost in threads.", call: "One agent that takes the booking, checks the calendar, confirms, and logs every step where the owner can see it.", role: "Design and build", tags: ["Next.js", "Calendar", "Messaging"] },
-  { name: "SaaS Client Portal", kind: "SaaS product", price: "from $750", weeks: "3 to 5 weeks", problem: "Clients ask for files, invoices and status in five different places.", call: "One signed-in portal with clients, plans, invoices and downloads, priced in tiers the owner can change.", role: "Design and build", tags: ["Next.js", "Auth", "Payments"] },
-  { name: "Shopify Storefront", kind: "Shopify store", price: "from $250", weeks: "1 to 3 weeks", problem: "A default theme that looks like every other store and buries the product.", call: "A storefront built around the product photography, with filters, quick view and a short path to checkout.", role: "Design and build", tags: ["Shopify", "Theme", "Checkout"] },
-  { name: "Company Website", kind: "Website", price: "from $350", weeks: "2 to 4 weeks", problem: "A serious company with a website that undersells it in the first five seconds.", call: "A fast, plain-spoken site with one clear offer per page and proof placed next to each promise.", role: "Design and build", tags: ["Next.js", "Copy", "SEO basics"] },
-  { name: "Support Agent", kind: "Automated agent", price: "from $250", weeks: "1 to 2 weeks", problem: "The same twenty questions answered by hand, every day.", call: "An agent that answers from your own documents, cites its source, and hands over to a person when unsure.", role: "Design and build", tags: ["Documents", "Search", "Handoff"] },
-  { name: "Ops Dashboard", kind: "SaaS product", price: "from $750", weeks: "3 to 5 weeks", problem: "Work scattered across spreadsheets nobody trusts.", call: "One dashboard with live numbers, a work log, and approvals in the place the team already looks.", role: "Design and build", tags: ["Next.js", "Data", "Approvals"] },
+const SERVICES = [
+  { id: "websites", word: "Websites", line: "A site that loads fast, reads clearly and turns a visit into a message.", price: 350, weeks: "2 to 3 weeks", includes: ["Design and build", "Copy structure", "Contact and booking forms", "Search basics and analytics"] },
+  { id: "saas", word: "SaaS products", line: "Accounts, billing and a dashboard your first customers can actually use.", price: 750, weeks: "4 to 6 weeks", includes: ["Accounts and roles", "Payments and plans", "Admin dashboard", "Launch checklist"] },
+  { id: "agents", word: "Automated agents", line: "Booking, support and follow-up handled while you are away from the desk.", price: 250, weeks: "1 to 2 weeks", includes: ["Conversation flow", "Calendar or inbox connection", "Human handoff", "Test conversations"] },
+  { id: "shopify", word: "Shopify stores", line: "A storefront set up to sell, with checkout and shipping sorted from day one.", price: 250, weeks: "1 to 2 weeks", includes: ["Theme setup and design", "Products and collections", "Checkout and shipping", "Order emails"] },
 ];
 
-const services = [
-  { name: "Website", price: "from $350", time: "2 to 4 weeks", includes: "Design, build, copy structure, contact form, launch on your domain" },
-  { name: "SaaS product", price: "from $750", time: "3 to 5 weeks", includes: "Accounts, dashboard, payments, admin view, launch" },
-  { name: "Automated agent", price: "from $250", time: "1 to 2 weeks", includes: "Booking or support flow, your documents or calendar connected, handoff to a person" },
-  { name: "Shopify store", price: "from $250", time: "1 to 3 weeks", includes: "Storefront design, product pages, filters, checkout setup" },
+const BUILDS = [
+  { name: "Booking Agent", kind: "Automated agent", price: "$250", weeks: "1 to 2 weeks", role: "Design and build", tags: "Chat, calendar, reminders", problem: "Calls and messages arrive after hours and bookings get lost.", call: "The agent offers real open times, confirms the booking and sends a reminder, then hands tricky cases to a person.", tone: "toneA" },
+  { name: "SaaS Client Portal", kind: "SaaS product", price: "$750", weeks: "4 to 6 weeks", role: "Design and build", tags: "Accounts, billing, dashboard", problem: "Clients ask for files, invoices and progress updates across five different apps.", call: "One login holds projects, files, plans and invoices, so the answer is always in the same place.", tone: "toneB" },
+  { name: "Shopify Storefront", kind: "Shopify store", price: "$250", weeks: "1 to 2 weeks", role: "Design and build", tags: "Storefront, cart, checkout", problem: "A good product sits in a store that is slow and hard to buy from on a phone.", call: "Short product pages, clear prices and a checkout with nothing extra in the way.", tone: "toneC" },
+  { name: "B2B SaaS Website", kind: "Website", price: "$350", weeks: "2 to 3 weeks", role: "Design and build", tags: "Marketing site, pricing, forms", problem: "The product is strong but the website explains it in words only the team understands.", call: "One plain sentence, the product shown working, prices in the open and one clear next step.", tone: "toneD" },
+  { name: "Support Agent", kind: "Automated agent", price: "$250", weeks: "1 to 2 weeks", role: "Design and build", tags: "Help docs, chat, handoff", problem: "The same twenty questions fill the inbox every week.", call: "Answers come from your own help pages with the source shown, and anything unsure goes to a person.", tone: "toneE" },
+  { name: "Ops Dashboard", kind: "SaaS product", price: "$750", weeks: "4 to 6 weeks", role: "Design and build", tags: "Reports, approvals, alerts", problem: "The state of the business lives in spreadsheets nobody trusts.", call: "One screen with the numbers that matter, approvals in one tap and alerts when something slips.", tone: "toneF" },
 ];
 
-const faqs = [
-  { q: "How does a project start?", a: "Message me with what you want built. I reply within one working day with questions, a fixed scope and a price. A $50 audit is credited toward the build if you want a written plan first." },
-  { q: "Where are you based, and when do you work?", a: "Faisalabad, Pakistan, on Pakistan time (UTC+5). That overlaps the European working day and the US morning, so replies land inside your day." },
-  { q: "Which languages do you work in?", a: "English for all client work. Urdu as well, if you prefer it." },
-  { q: "Are the builds on this page real client work?", a: "They are concept builds with simulated data, labelled as such. They show how I design and build. I do not invent clients, reviews or earnings." },
-  { q: "What do you need from me?", a: "Your offer in plain words, any logo or photos you have, and one person who can answer questions. I handle design, build and launch." },
+const FAQS = [
+  { q: "How do we start?", a: "Send a message with what you want built. You get a fixed scope, a price and a ship date before any work begins. A $50 audit is credited toward the build if you go ahead." },
+  { q: "Are the builds on this page real client work?", a: "They are concept builds with simulated data, labelled that way on purpose. They show how I design and build, without inventing clients, earnings or reviews." },
+  { q: "What do you need from me?", a: "Your goals, your content and one person who can answer questions. I handle design, build, testing and launch." },
+  { q: "Where are you based, and when do you reply?", a: "Faisalabad, Pakistan, on Pakistan time (UTC+5). That overlaps the European day and the US morning. Replies land within one working day, in English or Urdu." },
+  { q: "What happens after launch?", a: "You get the finished product, the accounts in your name and a short handover note. A retainer from $250 a month covers fixes, small changes and watching the numbers." },
 ];
 
-const types = [
-  { id: "website", label: "Website", base: 350, weeks: 3 },
-  { id: "saas", label: "SaaS product", base: 750, weeks: 4 },
-  { id: "agent", label: "Automated agent", base: 250, weeks: 2 },
-  { id: "shopify", label: "Shopify store", base: 250, weeks: 2 },
-];
+function useClock() {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const tick = () =>
+      setNow(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
 
 export default function AwardHome() {
   const root = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(0);
-  const [faq, setFaq] = useState(0);
-  const [type, setType] = useState(types[0]);
+  const clock = useClock();
+  const [active, setActive] = useState(0);
+  const [openBuild, setOpenBuild] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [copied, setCopied] = useState(false);
+  const [kind, setKind] = useState(0);
   const [rush, setRush] = useState(false);
   const [retainer, setRetainer] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [clock, setClock] = useState("");
+  const paused = useRef(false);
 
   useEffect(() => {
-    const tick = () =>
-      setClock(new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit" }));
-    tick();
-    const id = setInterval(tick, 30000);
+    const id = setInterval(() => {
+      if (!paused.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        setActive((a) => (a + 1) % SERVICES.length);
+    }, 4200);
     return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ duration: 1.1 });
+    const lenis = new Lenis({ lerp: 0.09 });
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
     const ctx = gsap.context(() => {
-      gsap.fromTo("[data-line]", { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.12, ease: "power4.out", delay: 0.1 });
+      gsap.fromTo("[data-line]", { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.09, ease: "power4.out", delay: 0.1 });
+      gsap.fromTo("[data-demo]", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.1, ease: "power4.inOut", delay: 0.35 });
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.fromTo(el, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        gsap.fromTo(el, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
-      gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 } });
-      gsap.to("[data-marquee]", { xPercent: -50, duration: 26, ease: "none", repeat: -1 });
-      gsap.to("[data-footname]", { xPercent: -6, ease: "none", scrollTrigger: { trigger: "[data-footer]", start: "top bottom", end: "bottom top", scrub: 0.4 } });
+      gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+      gsap.to("[data-footer-name]", { xPercent: -6, ease: "none", scrollTrigger: { trigger: "[data-footer]", start: "top bottom", end: "bottom bottom", scrub: 0.4 } });
     }, root);
     return () => { ctx.revert(); gsap.ticker.remove(raf); lenis.destroy(); };
   }, []);
 
   const estimate = useMemo(() => {
-    const low = Math.round(type.base * (rush ? 1.4 : 1));
-    const high = Math.round(low * 1.6);
-    return { low, high };
-  }, [type, rush]);
+    const base = SERVICES[kind].price;
+    const total = Math.round((rush ? base * 1.4 : base) / 10) * 10;
+    return { low: total, high: Math.round((total * 1.6) / 10) * 10 };
+  }, [kind, rush]);
 
-  const startHref = `mailto:${EMAIL}?subject=${encodeURIComponent("Start a project: " + type.label)}&body=${encodeURIComponent(
-    `Hi Zulfiqar,\n\nI want a ${type.label.toLowerCase()} built. Your page estimated $${estimate.low} to $${estimate.high}${rush ? ", rush" : ""}${retainer ? ", plus the $250/mo retainer" : ""}.\n\nAbout my project:\n`
-  )}`;
-  const messageHref = `mailto:${EMAIL}?subject=${encodeURIComponent("Message for Zulfiqar Ali")}`;
+  const mail = (subject: string, body: string) =>
+    `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   const copyEmail = async () => {
-    try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+    try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ }
   };
 
-  return (
-    <div ref={root} className={s.page}>
-      <a className={s.skip} href="#work">Skip to work</a>
-      <div className={s.progress} data-progress aria-hidden="true" />
+  const svc = SERVICES[active];
 
-      <header className={s.topbar}>
-        <a className={s.brand} href="#top">Zulfiqar Ali</a>
-        <nav className={s.nav} aria-label="Page">
-          <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a>
+  return (
+    <div ref={root} className={styles.page}>
+      <a className={styles.skip} href="#work">Skip to work</a>
+      <div className={styles.progress} data-progress aria-hidden="true" />
+
+      <header className={styles.topbar}>
+        <a className={styles.brand} href="#top">Zulfiqar Ali</a>
+        <nav className={styles.nav} aria-label="Sections">
+          <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a><a href="#questions">Questions</a>
         </nav>
-        <div className={s.topActions}>
-          <a className={s.btnGhost} href={messageHref}>Message</a>
-          <a className={s.btnSolid} href={startHref}>Start a project</a>
+        <div className={styles.topActions}>
+          <a className={styles.btnGhost} href={mail("Message for Zulfiqar", "Hello Zulfiqar,\n\n")}>Message</a>
+          <a className={styles.btnSolid} href={mail("Start a project", "Hello Zulfiqar,\n\nI want to build: \nMy deadline is: \n")}>Start a project</a>
         </div>
       </header>
 
-      <main id="top" className={s.wrap}>
-        <section className={s.profile} aria-label="Profile">
-          <div className={s.avatar} aria-hidden="true">ZA</div>
-          <div className={s.profileMain}>
-            <h1 className={s.name}>Zulfiqar Ali</h1>
-            <p className={s.title}>Full-stack product builder for websites, SaaS products, automated agents and Shopify stores</p>
-            <ul className={s.facts}>
-              <li>Faisalabad, Pakistan</li>
-              <li>English and Urdu</li>
-              <li>Pakistan time, UTC+5{clock ? `, ${clock} now` : ""}</li>
-              <li>Replies within one working day</li>
-            </ul>
+      <main id="top">
+        {/* HERO: split screen, service words left, live demo right */}
+        <section className={styles.hero} onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)}>
+          <div className={styles.heroLeft}>
+            <p className={styles.heroMeta}>Zulfiqar Ali, Faisalabad, Pakistan. Pakistan time {clock || "UTC+5"}.</p>
+            <h1 className={styles.heroTitle}>
+              <span className={styles.mask}><span data-line>Full-stack product builder for</span></span>
+              {SERVICES.map((s, i) => (
+                <span key={s.id} className={styles.mask}>
+                  <button
+                    type="button"
+                    data-line
+                    className={`${styles.heroWord} ${i === active ? styles.heroWordOn : ""}`}
+                    aria-pressed={i === active}
+                    onClick={() => setActive(i)}
+                    onMouseEnter={() => setActive(i)}
+                  >
+                    {s.word}{i < SERVICES.length - 1 ? "," : "."}
+                  </button>
+                </span>
+              ))}
+            </h1>
+            <p className={styles.heroLine} aria-live="polite">{svc.line}</p>
+            <div className={styles.heroActions}>
+              <a className={styles.btnSolid} href={mail(`Start a project: ${svc.word}`, `Hello Zulfiqar,\n\nI want to build: ${svc.word}\nMy deadline is: \n`)}>Start a project</a>
+              <a className={styles.btnGhost} href="#work">See the builds</a>
+            </div>
+            <dl className={styles.heroStats}>
+              <div><dt>Projects from</dt><dd>$250</dd></div>
+              <div><dt>Audit, credited</dt><dd>$50</dd></div>
+              <div><dt>Reply within</dt><dd>1 working day</dd></div>
+              <div><dt>Languages</dt><dd>English, Urdu</dd></div>
+            </dl>
           </div>
-          <div className={s.profileSide}>
-            <p className={s.priceLabel}>Projects from</p>
-            <p className={s.price}>$250</p>
-            <a className={s.btnSolidBig} href={startHref}>Start a project</a>
-            <a className={s.btnGhostBig} href={messageHref}>Message</a>
+
+          <div className={styles.heroRight} data-demo>
+            <div className={styles.demoBar}>
+              <span className={styles.demoDots} aria-hidden="true"><i /><i /><i /></span>
+              <span>{svc.word}</span>
+              <span className={styles.demoTag}>Concept build, simulated data</span>
+            </div>
+            <div className={styles.demoBody} key={svc.id}>
+              {svc.id === "websites" && (
+                <div className={styles.mockSite}>
+                  <p className={styles.mockHead}>Your product, explained in one line.</p>
+                  <p className={styles.mockSub}>Prices in the open. One clear next step.</p>
+                  <span className={styles.mockBtn}>Start a project</span>
+                  <div className={styles.mockRows}><i /><i /><i /></div>
+                </div>
+              )}
+              {svc.id === "saas" && (
+                <div className={styles.mockDash}>
+                  <div className={styles.mockSide}><i className={styles.on} /><i /><i /><i /></div>
+                  <div className={styles.mockMain}>
+                    <div className={styles.mockCards}><b>128 clients</b><b>$4,210 billed</b><b>96% renewed</b></div>
+                    <div className={styles.mockBars}><i style={{ height: "38%" }} /><i style={{ height: "55%" }} /><i style={{ height: "47%" }} /><i style={{ height: "72%" }} /><i style={{ height: "64%" }} /><i style={{ height: "88%" }} /></div>
+                  </div>
+                </div>
+              )}
+              {svc.id === "agents" && (
+                <div className={styles.mockChat}>
+                  <p className={styles.bubbleIn}>Can I book for Thursday evening?</p>
+                  <p className={styles.bubbleOut}>Thursday 6:30 or 7:15 are open. Which suits you?</p>
+                  <p className={styles.bubbleIn}>6:30 please.</p>
+                  <p className={styles.bubbleOut}>Booked for Thursday 6:30. A reminder will arrive that morning.</p>
+                </div>
+              )}
+              {svc.id === "shopify" && (
+                <div className={styles.mockShop}>
+                  {[["Everyday tote", "$48"], ["Linen shirt", "$72"], ["Ceramic set", "$96"]].map(([n, p]) => (
+                    <div key={n} className={styles.mockProduct}><span className={styles.mockSwatch} /><b>{n}</b><span>{p}</span><em>Add to cart</em></div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className={styles.demoFoot}>
+              <span>From ${svc.price}</span><span>{svc.weeks}</span>
+              <span className={styles.demoDotsNav}>
+                {SERVICES.map((s, i) => (
+                  <button key={s.id} type="button" aria-label={`Show ${s.word}`} aria-pressed={i === active} className={i === active ? styles.dotOn : ""} onClick={() => setActive(i)} />
+                ))}
+              </span>
+            </div>
           </div>
         </section>
 
-        <section className={s.hero}>
-          <h2 className={s.heroHead}>
-            <span className={s.mask}><span data-line>Websites built like products.</span></span>
-            <span className={s.mask}><span data-line>Products built to be used.</span></span>
-          </h2>
-          <p className={s.heroSub}>
-            I design and build the whole thing myself: the website your customers judge you by,
-            the SaaS product behind it, the agent that answers and books, and the store that sells.
-            Fixed scope, fixed price, shipped on the date we agree.
-          </p>
-          <div className={s.heroActions}>
-            <a className={s.btnSolidBig} href={startHref}>Start a project</a>
-            <a className={s.btnGhostBig} href="#rates">See rates</a>
+        {/* PROFILE STRIP: exact top-freelancer details */}
+        <section className={styles.profile} data-reveal aria-label="Profile">
+          <span className={styles.avatar} aria-hidden="true">ZA</span>
+          <div className={styles.profileText}>
+            <h2>Zulfiqar Ali</h2>
+            <p>Full-stack product builder for websites, SaaS products, automated agents and Shopify stores</p>
+            <p className={styles.profileMeta}>Faisalabad, Pakistan. English and Urdu. Pakistan time, UTC+5, overlapping Europe and the US morning. Replies within one working day. Projects from $250.</p>
+          </div>
+          <div className={styles.profileActions}>
+            <a className={styles.btnGhost} href={mail("Message for Zulfiqar", "Hello Zulfiqar,\n\n")}>Message</a>
+            <a className={styles.btnSolid} href={mail("Start a project", "Hello Zulfiqar,\n\nI want to build: \n")}>Start a project</a>
           </div>
         </section>
 
-        <div className={s.marquee} aria-hidden="true">
-          <div className={s.marqueeTrack} data-marquee>
-            {[0, 1].map((n) => (
-              <span key={n}>Websites&nbsp;&nbsp;SaaS products&nbsp;&nbsp;Automated agents&nbsp;&nbsp;Shopify stores&nbsp;&nbsp;</span>
-            ))}
+        {/* WORK: horizontal gallery */}
+        <section id="work" className={styles.section}>
+          <div className={styles.sectionHead} data-reveal>
+            <h2>Selected builds</h2>
+            <p>Six concept builds with simulated data. Press one to open it.</p>
           </div>
-        </div>
-
-        <section id="work" className={s.section}>
-          <h2 className={s.h2} data-reveal>Selected builds</h2>
-          <p className={s.lede} data-reveal>Concept builds with simulated data, shown so you can judge the work itself. Press one to open it.</p>
-          <div className={s.builds}>
-            {builds.map((b, i) => (
-              <article key={b.name} className={s.build} data-reveal>
-                <button className={s.buildHead} aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-                  <span className={s.buildName}>{b.name}</span>
-                  <span className={s.buildKind}>{b.kind}</span>
-                  <span className={s.buildPrice}>{b.price}</span>
-                  <span className={s.buildToggle} aria-hidden="true">{open === i ? "Close" : "Open"}</span>
+          <div className={styles.gallery}>
+            {BUILDS.map((b, i) => (
+              <article key={b.name} className={`${styles.plate} ${styles[b.tone]} ${openBuild === i ? styles.plateOpen : ""}`} data-reveal>
+                <button type="button" className={styles.plateBtn} aria-expanded={openBuild === i} onClick={() => setOpenBuild(openBuild === i ? null : i)}>
+                  <span className={styles.plateKind}>{b.kind}</span>
+                  <span className={styles.plateName}>{b.name}</span>
+                  <span className={styles.plateMeta}>From {b.price}. {b.weeks}.</span>
+                  <span className={styles.plateStamp}>Concept build, simulated data</span>
                 </button>
-                {open === i && (
-                  <div className={s.buildBody}>
-                    <p className={s.stamp}>Concept build, simulated data</p>
-                    <div className={s.buildGrid}>
-                      <div><h3>The problem</h3><p>{b.problem}</p></div>
-                      <div><h3>The call</h3><p>{b.call}</p></div>
-                      <div>
-                        <h3>Details</h3>
-                        <p>{b.role}. {b.weeks}. {b.price}.</p>
-                        <ul className={s.tags}>{b.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-                      </div>
-                    </div>
+                {openBuild === i && (
+                  <div className={styles.plateBody}>
+                    <p><strong>The problem.</strong> {b.problem}</p>
+                    <p><strong>The call.</strong> {b.call}</p>
+                    <p className={styles.plateRole}>{b.role}. {b.tags}.</p>
                   </div>
                 )}
               </article>
@@ -183,105 +241,126 @@ export default function AwardHome() {
           </div>
         </section>
 
-        <section id="services" className={s.section}>
-          <h2 className={s.h2} data-reveal>Services</h2>
-          <div className={s.services}>
-            {services.map((sv) => (
-              <article key={sv.name} className={s.service} data-reveal>
-                <div>
-                  <h3>{sv.name}</h3>
-                  <p>{sv.includes}</p>
+        {/* SERVICES: editorial table */}
+        <section id="services" className={styles.section}>
+          <div className={styles.sectionHead} data-reveal>
+            <h2>Services</h2>
+            <p>Fixed scope, fixed price, shipped on the date agreed.</p>
+          </div>
+          <div className={styles.serviceTable}>
+            {SERVICES.map((s) => (
+              <div key={s.id} className={styles.serviceRow} data-reveal>
+                <h3>{s.word}</h3>
+                <p>{s.line}</p>
+                <ul>{s.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+                <div className={styles.servicePrice}>
+                  <strong>From ${s.price}</strong>
+                  <span>{s.weeks}</span>
+                  <a href={mail(`Start a project: ${s.word}`, `Hello Zulfiqar,\n\nI want to build: ${s.word}\n`)}>Start a project</a>
                 </div>
-                <div className={s.serviceMeta}>
-                  <p className={s.servicePrice}>{sv.price}</p>
-                  <p>{sv.time}</p>
-                  <a href={startHref}>Start a project</a>
-                </div>
-              </article>
+              </div>
             ))}
           </div>
-          <ol className={s.process} data-reveal>
-            <li><strong>Scope.</strong> We agree what gets built, the price and the ship date, in writing.</li>
-            <li><strong>Build.</strong> You see working pages as they land, not a reveal at the end.</li>
-            <li><strong>Check.</strong> We test on real phones and browsers before launch.</li>
-            <li><strong>Ship.</strong> Launched on your domain, with handover notes you can keep.</li>
+        </section>
+
+        {/* PROCESS */}
+        <section className={styles.section}>
+          <div className={styles.sectionHead} data-reveal>
+            <h2>How a build runs</h2>
+          </div>
+          <ol className={styles.process}>
+            {[
+              ["Scope", "We agree the exact scope, price and ship date in writing before work starts."],
+              ["Build", "You see working pages as they land, not a big reveal at the end."],
+              ["Check", "Every screen is tested on phone and computer, with real content in place."],
+              ["Ship", "Launch on the agreed date, accounts in your name, handover note included."],
+            ].map(([t, d]) => (
+              <li key={t} data-reveal><h3>{t}</h3><p>{d}</p></li>
+            ))}
           </ol>
         </section>
 
-        <section id="rates" className={s.section}>
-          <h2 className={s.h2} data-reveal>Rates</h2>
-          <div className={s.ratesGrid}>
-            <ul className={s.rateList} data-reveal>
-              <li><span>Audit, credited toward your build</span><strong>$50</strong></li>
-              <li><span>Automated agent</span><strong>from $250</strong></li>
-              <li><span>Shopify store</span><strong>from $250</strong></li>
-              <li><span>Website</span><strong>from $350</strong></li>
-              <li><span>SaaS product</span><strong>from $750</strong></li>
-              <li><span>Retainer, changes and care</span><strong>$250/mo</strong></li>
-            </ul>
-            <div className={s.estimator} data-reveal>
-              <h3>Price your project</h3>
-              <div className={s.typeRow} role="group" aria-label="Project type">
-                {types.map((t) => (
-                  <button key={t.id} aria-pressed={type.id === t.id} className={type.id === t.id ? s.chipOn : s.chip} onClick={() => setType(t)}>{t.label}</button>
+        {/* RATES + ESTIMATOR */}
+        <section id="rates" className={styles.rates}>
+          <div className={styles.ratesInner}>
+            <div data-reveal>
+              <h2>Rates</h2>
+              <ul className={styles.rateList}>
+                <li><span>Audit, credited toward your build</span><strong>$50</strong></li>
+                <li><span>Automated agent</span><strong>from $250</strong></li>
+                <li><span>Shopify store</span><strong>from $250</strong></li>
+                <li><span>Website</span><strong>from $350</strong></li>
+                <li><span>SaaS product</span><strong>from $750</strong></li>
+                <li><span>Retainer after launch</span><strong>$250 a month</strong></li>
+              </ul>
+              <p className={styles.rateNote}>Founding rates while the client list is being built. The price agreed at scope is the price you pay.</p>
+            </div>
+            <div className={styles.estimator} data-reveal>
+              <h3>Price your build</h3>
+              <div className={styles.estKinds} role="group" aria-label="Build type">
+                {SERVICES.map((s, i) => (
+                  <button key={s.id} type="button" aria-pressed={kind === i} className={kind === i ? styles.estOn : ""} onClick={() => setKind(i)}>{s.word}</button>
                 ))}
               </div>
-              <label className={s.check}><input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} /> Rush, plus 40%</label>
-              <label className={s.check}><input type="checkbox" checked={retainer} onChange={(e) => setRetainer(e.target.checked)} /> Add the $250/mo retainer</label>
-              <p className={s.estimate} aria-live="polite">
+              <label className={styles.estToggle}><input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} /> Rush delivery, plus 40%</label>
+              <label className={styles.estToggle}><input type="checkbox" checked={retainer} onChange={(e) => setRetainer(e.target.checked)} /> Retainer after launch, $250 a month</label>
+              <p className={styles.estTotal} aria-live="polite">
                 ${estimate.low} to ${estimate.high}
-                <span>About {type.weeks} weeks{retainer ? ", then $250/mo" : ""}. Final price fixed in writing before work starts. No payment on this page.</span>
+                {retainer ? ", then $250 a month" : ""}
               </p>
-              <a className={s.btnSolidBig} href={startHref}>Start a project</a>
+              <p className={styles.estNote}>{SERVICES[kind].weeks}. No payment on this page.</p>
+              <a className={styles.btnSolid} href={mail(`Start a project: ${SERVICES[kind].word}`, `Hello Zulfiqar,\n\nI want to build: ${SERVICES[kind].word}\nEstimate shown: $${estimate.low} to $${estimate.high}${rush ? ", rush" : ""}${retainer ? ", with retainer" : ""}\nMy deadline is: \n`)}>Start a project</a>
             </div>
           </div>
         </section>
 
-        <section id="about" className={s.section}>
-          <h2 className={s.h2} data-reveal>About</h2>
-          <p className={s.lede} data-reveal>
-            I am a full-stack builder in Faisalabad. One person designs, builds and ships your
-            project, so nothing is lost between a designer, a developer and an account manager.
-          </p>
-          <dl className={s.profileGrid} data-reveal>
+        {/* ABOUT */}
+        <section id="about" className={styles.section}>
+          <div className={styles.sectionHead} data-reveal>
+            <h2>About</h2>
+            <p>One builder, start to finish. You talk to the person doing the work.</p>
+          </div>
+          <dl className={styles.aboutGrid} data-reveal>
+            <div><dt>Name</dt><dd>Zulfiqar Ali</dd></div>
+            <div><dt>Title</dt><dd>Full-stack product builder for websites, SaaS products, automated agents and Shopify stores</dd></div>
             <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
-            <div><dt>Languages</dt><dd>English, Urdu</dd></div>
-            <div><dt>Timezone</dt><dd>Pakistan time, UTC+5</dd></div>
-            <div><dt>Working hours overlap</dt><dd>Europe, and the US morning</dd></div>
+            <div><dt>Languages</dt><dd>English and Urdu</dd></div>
+            <div><dt>Timezone</dt><dd>Pakistan time, UTC+5{clock ? `, now ${clock}` : ""}. Overlaps Europe and the US morning.</dd></div>
             <div><dt>Response time</dt><dd>Within one working day</dd></div>
-            <div><dt>Projects from</dt><dd>$250</dd></div>
+            <div><dt>Starting price</dt><dd>Projects from $250, audit $50 credited</dd></div>
             <div><dt>Tools</dt><dd>Next.js, TypeScript, React, Shopify, Vercel</dd></div>
-            <div><dt>Availability</dt><dd>Taking on new projects</dd></div>
           </dl>
         </section>
 
-        <section className={s.section}>
-          <h2 className={s.h2} data-reveal>Questions</h2>
-          <div className={s.faqs}>
-            {faqs.map((f, i) => (
-              <div key={f.q} className={s.faq} data-reveal>
-                <button aria-expanded={faq === i} onClick={() => setFaq(faq === i ? -1 : i)}>{f.q}</button>
-                {faq === i && <p>{f.a}</p>}
+        {/* FAQ */}
+        <section id="questions" className={styles.section}>
+          <div className={styles.sectionHead} data-reveal><h2>Questions</h2></div>
+          <div className={styles.faqs}>
+            {FAQS.map((f, i) => (
+              <div key={f.q} className={styles.faq} data-reveal>
+                <button type="button" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>{f.q}</button>
+                {openFaq === i && <p>{f.a}</p>}
               </div>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className={s.footer} data-footer>
-        <div className={s.wrap}>
-          <h2 className={s.footHead}>Tell me what you want built.</h2>
-          <div className={s.heroActions}>
-            <a className={s.btnLight} href={startHref}>Start a project</a>
-            <a className={s.btnOutlineLight} href={messageHref}>Message</a>
-            <button className={s.btnOutlineLight} onClick={copyEmail}>{copied ? "Email copied" : "Copy email"}</button>
+      <footer className={styles.footer} data-footer>
+        <div className={styles.footerInner}>
+          <h2>Tell me what you want built.</h2>
+          <p>Faisalabad, Pakistan. Pakistan time {clock || "UTC+5"}. Replies within one working day.</p>
+          <div className={styles.footerActions}>
+            <a className={styles.btnLight} href={mail("Start a project", "Hello Zulfiqar,\n\nI want to build: \n")}>Start a project</a>
+            <a className={styles.btnOutlineLight} href={mail("Message for Zulfiqar", "Hello Zulfiqar,\n\n")}>Message</a>
+            <button type="button" className={styles.btnOutlineLight} onClick={copyEmail}>{copied ? "Email copied" : "Copy email"}</button>
           </div>
-          <p className={s.footMeta}>
-            {EMAIL} · Faisalabad, Pakistan · English and Urdu
-          </p>
-          <div className={s.footNameWrap} aria-hidden="true"><div className={s.footName} data-footname>ZULFIQAR ALI</div></div>
-          <p className={s.colophon}>Version 32. Concept builds on this page use simulated data.</p>
+          <p className={styles.footerMail}>{EMAIL}</p>
         </div>
+        <div className={styles.footerNameWrap} aria-hidden="true">
+          <span className={styles.footerName} data-footer-name>Zulfiqar Ali</span>
+        </div>
+        <p className={styles.colophon}>Version 33. Concept builds on this page use simulated data.</p>
       </footer>
     </div>
   );
