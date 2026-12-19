@@ -73,7 +73,8 @@ export default function AwardHome() {
   }, []);
   useEffect(() => {
     const els = rootRef.current?.querySelectorAll("[data-reveal]"); if (!els) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add(styles.shown); io.unobserve(e.target); } }), { threshold: 0.1 });
+    if (!("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add(styles.shown)); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add(styles.shown); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px -6% 0px" });
     els.forEach((el) => io.observe(el)); return () => io.disconnect();
   }, []);
 
@@ -393,7 +394,7 @@ export default function AwardHome() {
       <footer className={styles.footer}>
         <p className={styles.footName}>Zulfiqar Ali</p>
         <p>Full-stack product builder for websites, SaaS products, automated agents and Shopify stores.</p>
-        <p className={styles.footMeta}>Faisalabad, Pakistan · English and Urdu · Pakistan time UTC+5 · Version 43</p>
+        <p className={styles.footMeta}>Faisalabad, Pakistan · English and Urdu · Pakistan time UTC+5 · Version 44</p>
       </footer>
     </div>
   );
