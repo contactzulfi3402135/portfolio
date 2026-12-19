@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:clip}
-body{font-family:var(--font-sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#f3ede1;color:#171310}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+:focus-visible{outline:3px solid #6d1a2d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

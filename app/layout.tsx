@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Outfit, Public_Sans } from "next/font/google";
+import { Instrument_Serif, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const display = Outfit({
+const display = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
 });
-const sans = Public_Sans({
+const sans = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
@@ -16,7 +17,7 @@ const sans = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Zulfiqar Ali — Websites, SaaS, Agents and Shopify Stores, Version 32",
+  title: "Zulfiqar Ali — Websites, SaaS, Agents and Shopify Stores, Version 33",
   description:
     "Full-stack product builder in Faisalabad, Pakistan. Websites, SaaS products, automated agents and Shopify stores, built to a fixed scope and shipped on the date agreed.",
   icons: { icon: "/favicon.svg" },
