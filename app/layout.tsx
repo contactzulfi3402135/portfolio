@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import { Staatliches, Manrope } from "next/font/google";
+import { Outfit, Public_Sans } from "next/font/google";
 import "./globals.css";
 
-const display = Staatliches({
+const display = Outfit({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
-const sans = Manrope({
+const sans = Public_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Zulfiqar Ali — Product Engineer, Version 31",
+  title: "Zulfiqar Ali — Websites, SaaS, Agents and Shopify Stores, Version 32",
   description:
-    "SaaS products, automated agents, websites and Shopify stores. One build slot in January 2027, shipped on the date agreed.",
+    "Full-stack product builder in Faisalabad, Pakistan. Websites, SaaS products, automated agents and Shopify stores, built to a fixed scope and shipped on the date agreed.",
   icons: { icon: "/favicon.svg" },
   openGraph: {
-    title: "Zulfiqar Ali — Product Engineer",
-    description: "Two inks. One builder. One date, kept. January 2027.",
+    title: "Zulfiqar Ali — Full-Stack Product Builder",
+    description: "Websites, SaaS products, automated agents and Shopify stores.",
     images: ["/og.svg"],
   },
 };
