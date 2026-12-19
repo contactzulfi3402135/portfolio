@@ -74,6 +74,17 @@ export default function AwardHome(){
         gsap.to("[data-progress]",{scaleX:1,ease:"none",scrollTrigger:{start:0,end:"max",scrub:0.3}});
         gsap.fromTo("[data-line]",{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:"[data-process]",start:"top 75%",end:"bottom 55%",scrub:true}});
         gsap.fromTo("[data-footname]",{xPercent:4},{xPercent:-4,ease:"none",scrollTrigger:{trigger:"[data-footer]",start:"top bottom",end:"bottom bottom",scrub:true}});
+        gsap.fromTo("[data-work-progress]",{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:"[data-work]",start:"top top",end:"bottom top",scrub:true}});
+        const cursor=document.querySelector<HTMLElement>("[data-cursor]");
+        if(cursor && window.matchMedia("(pointer:fine)").matches){
+          const cx=gsap.quickTo(cursor,"x",{duration:0.35,ease:"power3"}), cy=gsap.quickTo(cursor,"y",{duration:0.35,ease:"power3"});
+          window.addEventListener("mousemove",e=>{cx(e.clientX);cy(e.clientY);});
+          document.querySelectorAll("a,button").forEach(el=>{el.addEventListener("mouseenter",()=>gsap.to(cursor,{scale:3,opacity:0.35,duration:0.25}));el.addEventListener("mouseleave",()=>gsap.to(cursor,{scale:1,opacity:0.9,duration:0.25}));});
+        }
+        document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach(el=>{
+          el.addEventListener("mousemove",e=>{const r=el.getBoundingClientRect();gsap.to(el,{x:(e.clientX-r.left-r.width/2)*0.25,y:(e.clientY-r.top-r.height/2)*0.35,duration:0.4,ease:"power3.out"});});
+          el.addEventListener("mouseleave",()=>gsap.to(el,{x:0,y:0,duration:0.6,ease:"elastic.out(1,0.4)"}));
+        });
         gsap.utils.toArray<HTMLElement>("[data-count]").forEach(el=>{
           const end=Number(el.dataset.count||0); const obj={v:0};
           gsap.to(obj,{v:end,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 90%"},onUpdate:()=>{el.textContent=String(Math.round(obj.v))}});
@@ -92,15 +103,15 @@ export default function AwardHome(){
   return (
   <div ref={root} className={styles.page}>
     <a className={styles.skip} href="#work">Skip to work</a>
-    <div data-progress className={styles.progress}/>
+    <div data-progress className={styles.progress}/><div data-cursor className={styles.cursor} aria-hidden="true"/><div className={styles.grain} aria-hidden="true"/>
     <header className={styles.header}>
       <a href="#top" className={styles.brand}>Zulfiqar Ali</a>
       <nav className={styles.nav} aria-label="Main">
         <a href="#work">Work</a><a href="#services">Services</a><a href="#rates">Rates</a><a href="#about">About</a><a href="#questions">Questions</a>
       </nav>
-      <div className={styles.headActions}>
+      <p className={styles.avail}><span className={styles.availDot}/>Available now</p><div className={styles.headActions}>
         <a className={styles.btnGhost} href={mail("Message for Zulfiqar Ali")}>Message</a>
-        <a className={styles.btn} href={mail("Start a project","What I want built:\n\nTimeline:\n\nBudget range:")}>Start a project</a>
+        <a className={styles.btn} data-magnetic href={mail("Start a project","What I want built:\n\nTimeline:\n\nBudget range:")}>Start a project</a>
       </div>
     </header>
 
@@ -116,11 +127,11 @@ export default function AwardHome(){
       <div className={styles.heroBottom}>
         <p data-hero-meta className={styles.lede}>I build <span key={word} className={styles.rotator}>{["websites","SaaS products","automated agents","Shopify stores"][word]}</span> — designed and built by one person, to a fixed scope, shipped on the date agreed.</p>
         <div data-hero-meta className={styles.heroActions}>
-          <a className={styles.btnBig} href={mail("Start a project","What I want built:\n\nTimeline:\n\nBudget range:")}>Start a project</a>
+          <a className={styles.btnBig} data-magnetic href={mail("Start a project","What I want built:\n\nTimeline:\n\nBudget range:")}>Start a project</a>
           <a className={styles.btnGhostBig} href="#work">See the builds</a>
         </div>
       </div>
-      <dl className={styles.strip}>
+      <p className={styles.scrollCue} aria-hidden="true">Scroll</p><dl className={styles.strip}>
         <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
         <div><dt>Languages</dt><dd>English and Urdu</dd></div>
         <div><dt>Timezone</dt><dd>Available in all time zones</dd></div>
@@ -155,17 +166,17 @@ export default function AwardHome(){
               <span className={styles.plateKind}>{b.kind}</span>
               <span className={styles.plateName}>{b.name}</span>
               <span className={styles.plateMeta}>From ${b.price} — {b.weeks}</span>
-              <span className={styles.plateVisual} aria-hidden="true"><span data-plate-visual className={styles.plateArt}><i/><i/><i/><b>{b.name}</b></span></span>
+              <span className={styles.plateVisual} aria-hidden="true"><span data-plate-visual data-kind={b.kind} className={styles.plateArt}><i/><i/><i/><b>{b.name}</b></span></span>
               <span className={styles.stamp}>Concept build, simulated data</span>
             </button>
-            {open===i && <div className={styles.plateBody}>
+            <div className={open===i?styles.plateBodyOpen:styles.plateBodyClosed}><div className={styles.plateBody}>
               <p><strong>The problem.</strong> {b.problem}</p>
               <p><strong>The call.</strong> {b.call}</p>
               <p className={styles.plateFoot}>{b.role} — {b.tags}</p>
-            </div>}
+            </div></div>
           </article>
         ))}
-      </div></div>
+      </div></div><div className={styles.workProgress}><div data-work-progress/></div>
     </section>
 
     <section id="services" className={styles.section}>
@@ -215,7 +226,7 @@ export default function AwardHome(){
           </div>
           <label className={styles.toggle}><input type="checkbox" checked={rush} onChange={e=>setRush(e.target.checked)}/> Rush delivery (+40%)</label>
           <label className={styles.toggle}><input type="checkbox" checked={retainer} onChange={e=>setRetainer(e.target.checked)}/> Add monthly retainer ($250/mo)</label>
-          <p className={styles.estimate} aria-live="polite">${low}–${high}{retainer?" + $250/mo":""}<span>{services[type].time}, fixed after scope</span></p>
+          <p className={styles.estimate} aria-live="polite">${low}–${high}{retainer?" + $250/mo":""}<span>{services[type].time} to ship, fixed price agreed after scope</span></p>
           <a className={styles.btnLight} href={mail(`Start a project: ${services[type].name}`,`Estimate shown: $${low}-$${high}${retainer?" plus $250/mo retainer":""}${rush?", rush":""}\n\nWhat I want built:`)}>Start a project</a>
           <p className={styles.fine}>No payment on this page. The fixed price is agreed in writing first.</p>
         </div>
@@ -257,7 +268,7 @@ export default function AwardHome(){
         <button className={styles.btnOutlineLight} onClick={copy}>{copied?"Copied":EMAIL}</button>
       </div>
       <div className={styles.footNameWrap}><p data-footname className={styles.footName}>ZULFIQAR ALI</p></div>
-      <p className={styles.colophon}>Version 35 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
+      <p className={styles.colophon}>Version 36 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
     </footer>
   </div>);
 }
