@@ -89,7 +89,7 @@ export default function AwardHome() {
       gsap.from(`.${s.line} span`, { yPercent: 115, duration: 1.1, stagger: 0.12, ease: "power4.out", delay: 0.15 });
       gsap.from(`.${s.heroMeta}`, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", delay: 0.7 });
       const route = root.current?.querySelector<SVGPathElement>(`.${s.routePath}`);
-      if (route) {
+      if (route && typeof route.getTotalLength === "function") {
         const len = route.getTotalLength();
         gsap.fromTo(route, { strokeDasharray: len, strokeDashoffset: len },
           { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut", delay: 0.4,
@@ -418,7 +418,7 @@ export default function AwardHome() {
           </div>
         </div>
         <p className={s.footName} aria-hidden="true">ZULFIQAR ALI</p>
-        <p className={s.colophon}>Version 38 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds use simulated data. No client logos, reviews or earnings are stated on this page.</p>
+        <p className={s.colophon}>Version 39 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds use simulated data. No client logos, reviews or earnings are stated on this page.</p>
       </footer>
     </div>
   );
