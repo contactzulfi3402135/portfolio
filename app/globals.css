@@ -1,9 +1,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow-x:clip}
-html{scroll-behavior:auto}
-body{font-family:var(--font-sans),system-ui,sans-serif;background:#191713;color:#EDE8DC;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-sans),sans-serif;background:#f6cf9f;color:#2a1c10;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #FF7A1A;outline-offset:3px}
-::selection{background:#FF7A1A;color:#191713}
+:focus-visible{outline:3px solid #c7501f;outline-offset:3px}
+::selection{background:#c7501f;color:#fff7ea}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
