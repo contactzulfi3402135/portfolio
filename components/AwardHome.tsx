@@ -20,7 +20,7 @@ const services = [
 const faqs = [
   { q:"How does a project start?", a:"Send a message with what you want built. You get a fixed scope, a price and a ship date in writing before any work begins. A $50 audit is credited toward the build if you go ahead." },
   { q:"Are the builds on this page real client work?", a:"They are concept builds with simulated data, labelled that way on every card. They show the kind of product I build and how I think, without inventing clients or results." },
-  { q:"Where are you based, and when do you reply?", a:"Faisalabad, Pakistan. Pakistan time is UTC+5, which overlaps the European working day and the US morning. Replies land within one working day, in English or Urdu." },
+  { q:"Where are you based, and when do you reply?", a:"Faisalabad, Pakistan. I work across all time zones, so your working day is covered wherever you are. Replies land within minutes to one hour, in English or Urdu." },
   { q:"What do you need from me?", a:"One person who can make decisions, your content or a rough version of it, and access to the accounts the build touches. Everything else is handled here." },
   { q:"What happens after launch?", a:"A retainer at $250 a month covers fixes, small changes and a monthly check. Larger work is scoped and priced the same way as the first build." },
 ];
@@ -35,9 +35,10 @@ export default function AwardHome(){
   const [retainer,setRetainer]=useState(false);
   const [copied,setCopied]=useState(false);
   const [clock,setClock]=useState("");
+  const [word,setWord]=useState(0);
   useEffect(()=>{
     const tick=()=>setClock(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit"}));
-    tick(); const id=setInterval(tick,1000); return ()=>clearInterval(id);
+    tick(); const id=setInterval(tick,1000); const wid=setInterval(()=>setWord(w=>(w+1)%4),2400); return ()=>{clearInterval(id);clearInterval(wid);};
   },[]);
   useEffect(()=>{
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -58,8 +59,12 @@ export default function AwardHome(){
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach(el=>{
           gsap.fromTo(el,{opacity:0,y:48},{opacity:1,y:0,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 86%"}});
         });
-        gsap.utils.toArray<HTMLElement>("[data-word]").forEach((el,i,arr)=>{
-          gsap.fromTo(el,{opacity:0.14},{opacity:1,ease:"none",scrollTrigger:{trigger:"[data-manifesto]",start:"top 78%",end:"bottom 45%",scrub:true}});
+        gsap.fromTo("[data-word]",{opacity:0.14},{opacity:1,ease:"none",stagger:0.06,scrollTrigger:{trigger:"[data-manifesto]",start:"top 78%",end:"bottom 45%",scrub:true}});
+        gsap.utils.toArray<HTMLElement>("[data-plate-visual]").forEach(el=>{
+          gsap.fromTo(el,{scale:1.12},{scale:1,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:true}});
+        });
+        gsap.utils.toArray<HTMLElement>("[data-heading]").forEach(el=>{
+          gsap.fromTo(el,{yPercent:60,opacity:0},{yPercent:0,opacity:1,duration:1,ease:"power4.out",scrollTrigger:{trigger:el,start:"top 88%"}});
         });
         const track=document.querySelector<HTMLElement>("[data-track]");
         if(track && window.innerWidth>900){
@@ -109,7 +114,7 @@ export default function AwardHome(){
         <span className={styles.line}>{letters2.map((l,i)=><span key={i} className={styles.mask}><span data-letter className={`${styles.letter} ${styles.outline}`}>{l}</span></span>)}<span className={styles.mask}><span data-letter className={styles.letter}>.</span></span></span>
       </h1>
       <div className={styles.heroBottom}>
-        <p data-hero-meta className={styles.lede}>Websites, SaaS products, automated agents and Shopify stores — designed and built by one person, to a fixed scope, shipped on the date agreed.</p>
+        <p data-hero-meta className={styles.lede}>I build <span key={word} className={styles.rotator}>{["websites","SaaS products","automated agents","Shopify stores"][word]}</span> — designed and built by one person, to a fixed scope, shipped on the date agreed.</p>
         <div data-hero-meta className={styles.heroActions}>
           <a className={styles.btnBig} href={mail("Start a project","What I want built:\n\nTimeline:\n\nBudget range:")}>Start a project</a>
           <a className={styles.btnGhostBig} href="#work">See the builds</a>
@@ -118,8 +123,8 @@ export default function AwardHome(){
       <dl className={styles.strip}>
         <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
         <div><dt>Languages</dt><dd>English and Urdu</dd></div>
-        <div><dt>Timezone</dt><dd>UTC+5, Europe and US morning overlap</dd></div>
-        <div><dt>Replies</dt><dd>Within one working day</dd></div>
+        <div><dt>Timezone</dt><dd>Available in all time zones</dd></div>
+        <div><dt>Replies</dt><dd>Within minutes to one hour</dd></div>
         <div><dt>Projects</dt><dd>From $250</dd></div>
       </dl>
     </section>
@@ -140,7 +145,7 @@ export default function AwardHome(){
 
     <section id="work" data-work className={styles.work}>
       <div className={styles.workHead} data-reveal>
-        <h2>Selected builds</h2>
+        <h2 data-heading>Selected builds</h2>
         <p>Concept builds with simulated data. Press one to open it.</p>
       </div>
       <div className={styles.trackWrap}><div data-track className={styles.track}>
@@ -150,6 +155,7 @@ export default function AwardHome(){
               <span className={styles.plateKind}>{b.kind}</span>
               <span className={styles.plateName}>{b.name}</span>
               <span className={styles.plateMeta}>From ${b.price} — {b.weeks}</span>
+              <span className={styles.plateVisual} aria-hidden="true"><span data-plate-visual className={styles.plateArt}><i/><i/><i/><b>{b.name}</b></span></span>
               <span className={styles.stamp}>Concept build, simulated data</span>
             </button>
             {open===i && <div className={styles.plateBody}>
@@ -163,7 +169,7 @@ export default function AwardHome(){
     </section>
 
     <section id="services" className={styles.section}>
-      <h2 data-reveal>Services</h2>
+      <h2 data-heading data-reveal>Services</h2>
       <div className={styles.rows}>
         {services.map((s,i)=>(
           <a key={s.name} data-reveal className={styles.row} href={mail(`Start a project: ${s.name}`,"What I want built:\n\nTimeline:")}>
@@ -177,7 +183,7 @@ export default function AwardHome(){
     </section>
 
     <section data-process className={styles.section}>
-      <h2 data-reveal>How a build runs</h2>
+      <h2 data-heading data-reveal>How a build runs</h2>
       <div className={styles.lineWrap}><div data-line className={styles.lineBar}/></div>
       <ol className={styles.steps}>
         {[["Scope","Fixed scope, price and ship date in writing before work starts."],
@@ -192,7 +198,7 @@ export default function AwardHome(){
     <section id="rates" className={styles.dark}>
       <div className={styles.darkInner}>
         <div data-reveal>
-          <h2>Rates, stated plainly</h2>
+          <h2 data-heading>Rates, stated plainly</h2>
           <ul className={styles.rates}>
             <li><span>Audit</span><strong>$50, credited</strong></li>
             <li><span>Automated agent</span><strong>From $250</strong></li>
@@ -217,7 +223,7 @@ export default function AwardHome(){
     </section>
 
     <section id="about" className={styles.section}>
-      <h2 data-reveal>About</h2>
+      <h2 data-heading data-reveal>About</h2>
       <p data-reveal className={styles.aboutLede}>One builder. No handoffs. You talk to the person designing and building your product, from the first message to launch day.</p>
       <dl className={styles.profile} data-reveal>
         <div><dt>Name</dt><dd>Zulfiqar Ali</dd></div>
@@ -225,20 +231,20 @@ export default function AwardHome(){
         <div><dt>Location</dt><dd>Faisalabad, Pakistan</dd></div>
         <div><dt>Languages</dt><dd>English and Urdu</dd></div>
         <div><dt>Timezone</dt><dd>Pakistan time, UTC+5 — {clock} now</dd></div>
-        <div><dt>Overlap</dt><dd>European working day and US morning</dd></div>
-        <div><dt>Response time</dt><dd>Within one working day</dd></div>
+        <div><dt>Availability</dt><dd>All time zones</dd></div>
+        <div><dt>Response time</dt><dd>Within minutes to one hour</dd></div>
         <div><dt>Starting price</dt><dd>Projects from $250</dd></div>
         <div><dt>Tools</dt><dd>Next.js, TypeScript, Shopify, GSAP</dd></div>
-        <div><dt>Availability</dt><dd>Booking new projects now</dd></div>
+        <div><dt>Booking</dt><dd>New projects now</dd></div>
       </dl>
     </section>
 
     <section id="questions" className={styles.section}>
-      <h2 data-reveal>Questions</h2>
+      <h2 data-heading data-reveal>Questions</h2>
       {faqs.map((f,i)=>(
         <div key={f.q} className={styles.faq} data-reveal>
           <button aria-expanded={faq===i} onClick={()=>setFaq(faq===i?null:i)}>{f.q}<span>{faq===i?"−":"+"}</span></button>
-          {faq===i && <p>{f.a}</p>}
+          <div className={faq===i?styles.faqOpen:styles.faqClosed}><p>{f.a}</p></div>
         </div>
       ))}
     </section>
@@ -251,7 +257,7 @@ export default function AwardHome(){
         <button className={styles.btnOutlineLight} onClick={copy}>{copied?"Copied":EMAIL}</button>
       </div>
       <div className={styles.footNameWrap}><p data-footname className={styles.footName}>ZULFIQAR ALI</p></div>
-      <p className={styles.colophon}>Version 34 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
+      <p className={styles.colophon}>Version 35 — Zulfiqar Ali, Faisalabad, Pakistan. Concept builds shown with simulated data.</p>
     </footer>
   </div>);
 }

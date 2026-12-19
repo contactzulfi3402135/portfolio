@@ -113,3 +113,37 @@
  .brand{font-size:16px}
  .btn{padding:10px 14px}
 }
+
+/* Version 35 polish: one signature, drawn visuals, fit fixes */
+.page{--signature:#2438ff}
+.page ::selection{background:var(--signature);color:#fff}
+.progress{background:var(--signature)}
+.btn:hover,.btnBig:hover{background:var(--signature);border-color:var(--signature)}
+.nav a:hover{color:var(--signature)}
+.rotator{color:var(--signature);display:inline-block;animation:wordIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes wordIn{from{opacity:0;transform:translateY(45%)}to{opacity:1;transform:none}}
+.letter{transition:color .3s ease}
+.mega:hover .letter{color:var(--signature)}
+.mega:hover .outline{color:transparent;-webkit-text-stroke-color:var(--signature)}
+.plate{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
+.plate:hover{transform:translateY(-8px);box-shadow:0 28px 56px rgba(17,17,17,.16)}
+.plateVisual{display:block;overflow:hidden;border-radius:12px;margin-top:22px;background:#111}
+.plateArt{display:flex;flex-direction:column;gap:10px;padding:22px;min-height:150px;justify-content:flex-end;will-change:transform}
+.plateArt i{display:block;height:12px;border-radius:6px;background:#3a3a38}
+.plateArt i:nth-child(1){width:62%;background:var(--signature)}
+.plateArt i:nth-child(2){width:84%}
+.plateArt i:nth-child(3){width:44%}
+.plateArt b{color:#f4f4f2;font-size:20px;letter-spacing:-.02em;margin-top:8px}
+.stamp{border-color:var(--signature);color:var(--signature)}
+.row{position:relative}
+.rowPrice{transition:transform .3s ease}
+.row:hover .rowPrice{transform:translateX(-6px)}
+.chip:hover{border-color:var(--paper)}
+.chipOn{background:var(--signature);border-color:var(--signature);color:#fff}
+.faqClosed{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
+.faqOpen{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
+.faqClosed p,.faqOpen p{overflow:hidden;min-height:0}
+.faq button span{color:var(--signature);font-weight:400}
+.page :focus-visible{outline:3px solid var(--signature);outline-offset:3px}
+@media(max-width:620px){.letter{font-size:14.2vw}.plate{min-height:0}.plateArt{min-height:120px}}
+@media(prefers-reduced-motion:reduce){.marqueeInner,.rotator{animation:none}.plate,.rowPrice{transition:none}}
