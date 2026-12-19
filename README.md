@@ -1,10 +1,7 @@
 # Zulfiqar Ali — Portfolio
 
-One build at a time. Index list with floating previews, paper/ink/vermilion,
-Clash Display (Fontshare, Archivo fallback) + Hanken Grotesk.
+The portfolio as a workbench: open the files, try the working demos, start a project from the terminal.
 
-Concept builds are labelled with simulated data. Beginner founding rates:
-audit $50 credited, agent/Shopify from $250, website from $350,
-SaaS from $750, retainer $250/month.
+Software developer in Faisalabad, Pakistan. Custom websites, SaaS products, Shopify stores and automated agents.
 
-Run: `npm install && npm run build`
+Built with Next.js, React and TypeScript. Deployed on Vercel.
